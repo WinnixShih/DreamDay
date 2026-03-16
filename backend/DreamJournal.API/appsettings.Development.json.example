@@ -1,0 +1,8 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=dreamjournal;Username=postgres;Password=postgres"
+  },
+  "Anthropic": {
+    "ApiKey": "sk-ant-YOUR_KEY_HERE"
+  }
+}

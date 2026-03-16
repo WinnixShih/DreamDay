@@ -1,0 +1,16 @@
+using DreamJournal.API.Models;
+
+namespace DreamJournal.API.DTOs;
+
+public class DreamResponse
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Content { get; set; } = string.Empty;
+    public DateOnly DreamDate { get; set; }
+    public DreamEmotion Emotion { get; set; }
+    public DreamType DreamType { get; set; }
+    public string? Analysis { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
