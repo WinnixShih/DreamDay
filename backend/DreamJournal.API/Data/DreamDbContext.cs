@@ -22,6 +22,8 @@ public class DreamDbContext(DbContextOptions<DreamDbContext> options) : DbContex
         builder.Entity<Dream>(e =>
         {
             e.HasKey(x => x.Id);
+            e.Property(x => x.ShortId).IsRequired().HasMaxLength(8);
+            e.HasIndex(x => x.ShortId).IsUnique();
             e.Property(x => x.Title).IsRequired().HasMaxLength(200);
             e.Property(x => x.Content).IsRequired();
             e.Property(x => x.DreamDate).IsRequired();

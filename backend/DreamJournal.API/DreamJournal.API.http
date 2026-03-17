@@ -1,6 +1,50 @@
-@DreamJournal.API_HostAddress = http://localhost:5066
+@baseUrl = http://localhost:5000
 
-GET {{DreamJournal.API_HostAddress}}/weatherforecast/
+### GET all dreams
+GET {{baseUrl}}/api/dreams
 Accept: application/json
 
 ###
+
+### GET dream by id (replace with actual short id)
+GET {{baseUrl}}/api/dreams/GRuf5iLI
+Accept: application/json
+
+###
+
+### POST create dream
+POST {{baseUrl}}/api/dreams
+Content-Type: application/json
+
+{
+  "title": "飛翔的夢",
+  "content": "我夢見自己在藍天白雲間自由飛翔，感受到無比的輕盈與自由。",
+  "dreamDate": "2026-03-17",
+  "emotion": "Happy",
+  "dreamType": "LucidDream"
+}
+
+###
+
+### PUT update dream (replace id with 8-char short id from POST response)
+PUT {{baseUrl}}/api/dreams/GRuf5iLI
+Content-Type: application/json
+
+{
+  "title": "我是海鷗",
+  "content": "我夢見自己在藍天白雲間自由飛翔，還看見了彩虹。",
+  "dreamDate": "2026-03-17",
+  "emotion": "Excited",
+  "dreamType": "LucidDream"
+}
+
+###
+
+### DELETE dream (replace id with 8-char short id)
+DELETE {{baseUrl}}/api/dreams/abc12345
+
+###
+
+### POST analyze dream with AI (replace id with 8-char short id)
+POST {{baseUrl}}/api/dreams/abc12345/analyze
+Accept: application/json

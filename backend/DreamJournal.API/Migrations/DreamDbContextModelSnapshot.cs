@@ -47,6 +47,11 @@ namespace DreamJournal.API.Migrations
                     b.Property<int>("Emotion")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ShortId")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -56,6 +61,9 @@ namespace DreamJournal.API.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
 
                     b.ToTable("Dreams");
                 });

@@ -1,8 +1,11 @@
+using NanoidDotNet;
+
 namespace DreamJournal.API.Models;
 
 public class Dream
 {
     public Guid Id { get; set; } = Guid.NewGuid();
+    public string ShortId { get; set; } = Nanoid.Generate(size: 8);
     public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
     public DateOnly DreamDate { get; set; }

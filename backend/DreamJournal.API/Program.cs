@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 using DreamJournal.API.Data;
-// using DreamJournal.API.Services; // TODO: uncomment after Task 5-6
+using DreamJournal.API.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,9 +9,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<DreamDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Services (TODO: uncomment after implementing)
-// builder.Services.AddScoped<IDreamService, DreamService>();
-// builder.Services.AddScoped<IAnthropicService, AnthropicService>();
+// Services
+builder.Services.AddScoped<IDreamService, DreamService>();
+builder.Services.AddScoped<IAnthropicService, AnthropicService>();
 
 // Controllers with enum string serialization
 builder.Services.AddControllers()
