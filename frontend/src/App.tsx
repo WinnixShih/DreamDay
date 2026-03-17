@@ -3,6 +3,7 @@ import { RootLayout } from './components/layout/RootLayout'
 import { DreamListPage } from './pages/DreamListPage'
 import { CreateDreamPage } from './pages/CreateDreamPage'
 import { DreamDetailPage } from './pages/DreamDetailPage'
+import { EditDreamPage } from './pages/EditDreamPage'
 
 const router = createBrowserRouter([
   {
@@ -12,6 +13,7 @@ const router = createBrowserRouter([
       { index: true, element: <DreamListPage /> },
       { path: 'dreams/new', element: <CreateDreamPage /> },
       { path: 'dreams/:id', element: <DreamDetailPage /> },
+      { path: 'dreams/:id/edit', element: <EditDreamPage /> },
     ],
   },
 ])
