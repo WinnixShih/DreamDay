@@ -1,7 +1,18 @@
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { RootLayout } from './components/layout/RootLayout'
+import { DreamListPage } from './pages/DreamListPage'
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <RootLayout />,
+    children: [
+      { index: true, element: <DreamListPage /> },
+      // More routes added in later steps
+    ],
+  },
+])
+
 export default function App() {
-  return (
-    <div className="min-h-screen bg-dream-bg flex items-center justify-center">
-      <h1 className="text-dream-glow text-4xl font-bold">DreamLog</h1>
-    </div>
-  )
+  return <RouterProvider router={router} />
 }
