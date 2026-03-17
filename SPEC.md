@@ -145,47 +145,47 @@ CREATE TABLE "Dreams" (
 - [x] `docker-compose.yml`：PostgreSQL 16（已啟動，healthy）
 - [x] `.gitignore`、`appsettings.Development.json.example`
 
-### ⏳ 待完成
+### ✅ 完成
 
 **Chunk 2 — 後端 Services + Controller**
-- [ ] `Services/IAnthropicService.cs` + `Services/AnthropicService.cs`
+- [x] `Services/IAnthropicService.cs` + `Services/AnthropicService.cs`
   - 使用 `Anthropic.SDK 3.3.0`，model `claude-sonnet-4-20250514`，MaxTokens 1500
   - `AnthropicClient(apiKey)` → `Messages.GetClaudeMessageAsync(MessageParameters)`
   - 回傳 `response.Content[0].Text`
-- [ ] `Services/IDreamService.cs` + `Services/DreamService.cs`
+- [x] `Services/IDreamService.cs` + `Services/DreamService.cs`
   - CRUD + AnalyzeAsync（呼叫 IAnthropicService，存回 Analysis 欄位）
   - ToResponse() 私有靜態映射方法
-- [ ] `Controllers/DreamsController.cs`（6 個 endpoints，見 API 表格）
-- [ ] **Program.cs**：解除 TODO 註解，加入：
+- [x] `Controllers/DreamsController.cs`（6 個 endpoints，見 API 表格）
+- [x] **Program.cs**：解除 TODO 註解，加入：
   ```csharp
   using DreamJournal.API.Services;
   builder.Services.AddScoped<IDreamService, DreamService>();
   builder.Services.AddScoped<IAnthropicService, AnthropicService>();
   ```
-- [ ] 驗證：`dotnet build` 通過，`curl http://localhost:5000/api/dreams` 回傳 `[]`
+- [x] 驗證：`dotnet build` 通過，`curl http://localhost:5000/api/dreams` 回傳 `[]`
 
 **Chunk 3 — 前端基礎設施**
-- [ ] Vite + React + TypeScript scaffold（`frontend/`）
-- [ ] 套件：react-router-dom@6、@tanstack/react-query@5、react-hook-form、@hookform/resolvers、zod、axios
-- [ ] Tailwind CSS v3（postcss + autoprefixer）
-- [ ] `vite.config.ts`：proxy `/api` → `http://localhost:5000`
-- [ ] `tailwind.config.ts`：dark 主題，custom dream 色盤（bg=#0f0a1e, surface=#1a1035, border=#2d2060, accent=#7c3aed, glow=#a78bfa）
-- [ ] `src/types/dream.ts`：Emotion/DreamType types、Dream interface、LABELS maps、dreamFormSchema (Zod)
-- [ ] `src/api/client.ts`：Axios instance baseURL='/api'，error interceptor
-- [ ] `src/api/dreams.ts`：6 個 API 函式
-- [ ] `src/hooks/queryKeys.ts` + 6 個 hooks（useDreams、useDream、useCreateDream、useUpdateDream、useDeleteDream、useAnalyzeDream）
+- [x] Vite + React + TypeScript scaffold（`frontend/`）
+- [x] 套件：react-router-dom@6、@tanstack/react-query@5、react-hook-form、@hookform/resolvers、zod、axios
+- [x] Tailwind CSS v3（postcss + autoprefixer）
+- [x] `vite.config.ts`：proxy `/api` → `http://localhost:5000`
+- [x] `tailwind.config.ts`：dark 主題，custom dream 色盤（bg=#0f0a1e, surface=#1a1035, border=#2d2060, accent=#7c3aed, glow=#a78bfa）
+- [x] `src/types/dream.ts`：Emotion/DreamType types、Dream interface、LABELS maps、dreamFormSchema (Zod)
+- [x] `src/api/client.ts`：Axios instance baseURL='/api'，error interceptor
+- [x] `src/api/dreams.ts`：6 個 API 函式
+- [x] `src/hooks/queryKeys.ts` + 6 個 hooks（useDreams、useDream、useCreateDream、useUpdateDream、useDeleteDream、useAnalyzeDream）
 
 **Chunk 4 — 前端 UI 元件與頁面**
-- [ ] `components/ui/`：Button（variant: primary/secondary/danger）、Input、Textarea、Select、Spinner
-- [ ] `components/dream/`：EmotionBadge（5色）、DreamTypeBadge（3色）、DreamForm（React Hook Form + Zod）、DreamCard、AnalysisPanel
-- [ ] `components/layout/`：Navbar（含 Logo + 新增按鈕）、RootLayout
-- [ ] `pages/`：DreamListPage、DreamDetailPage、CreateDreamPage、EditDreamPage
-- [ ] `App.tsx`：createBrowserRouter 路由設定
-- [ ] `main.tsx`：QueryClientProvider + RouterProvider
+- [x] `components/ui/`：Button（variant: primary/secondary/danger）、Input、Textarea、Select、Spinner
+- [x] `components/dream/`：EmotionBadge（5色）、DreamTypeBadge（3色）、DreamForm（React Hook Form + Zod）、DreamCard、AnalysisPanel
+- [x] `components/layout/`：Navbar（含 Logo + 新增按鈕）、RootLayout
+- [x] `pages/`：DreamListPage、DreamDetailPage、CreateDreamPage、EditDreamPage
+- [x] `App.tsx`：createBrowserRouter 路由設定
+- [x] `main.tsx`：QueryClientProvider + RouterProvider
 
 **Chunk 5 — 文件**
-- [ ] `README.md`：啟動說明、API 表格、功能說明
-- [ ] `CLAUDE.md`：常用指令、架構說明、注意事項
+- [x] `README.md`：啟動說明、API 表格、功能說明
+- [x] `CLAUDE.md`：常用指令、架構說明、注意事項
 
 ---
 
