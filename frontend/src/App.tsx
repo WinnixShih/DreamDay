@@ -2,6 +2,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { RootLayout } from './components/layout/RootLayout'
 import { DreamListPage } from './pages/DreamListPage'
 import { CreateDreamPage } from './pages/CreateDreamPage'
+import { DreamDetailPage } from './pages/DreamDetailPage'
 
 const router = createBrowserRouter([
   {
@@ -10,6 +11,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <DreamListPage /> },
       { path: 'dreams/new', element: <CreateDreamPage /> },
+      { path: 'dreams/:id', element: <DreamDetailPage /> },
     ],
   },
 ])
