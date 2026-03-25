@@ -133,6 +133,7 @@ public class DreamService : IDreamService
         var dream = await _db.Dreams.FirstOrDefaultAsync(d => d.ShortId == id);
         if (dream is null || dream.Tags.Length == 0) return [];
 
+        // TODO: 當公開夢境數量大時，考慮改用 raw SQL 的 array intersection 以避免全表載入
         // 取公開夢境（排除自身）
         var candidates = await _db.Dreams
             .Where(d => d.IsPublic && d.ShortId != id)
