@@ -31,6 +31,11 @@ public class DreamDbContext(DbContextOptions<DreamDbContext> options) : DbContex
             e.Property(x => x.DreamType).HasConversion<int>();
             e.Property(x => x.CreatedAt).HasColumnType("timestamp with time zone");
             e.Property(x => x.UpdatedAt).HasColumnType("timestamp with time zone");
+            e.Property(x => x.Tags)
+                .HasColumnType("text[]")
+                .HasDefaultValueSql("'{}'");
+            e.Property(x => x.ResonanceCount).HasDefaultValue(0);
+            e.Property(x => x.IsPublic).HasDefaultValue(false);
         });
     }
 }

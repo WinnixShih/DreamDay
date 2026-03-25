@@ -12,6 +12,9 @@ public class Dream
     public DreamEmotion Emotion { get; set; }
     public DreamType DreamType { get; set; }
     public string? Analysis { get; set; }
+    public string[] Tags { get; set; } = [];
+    public bool IsPublic { get; set; } = false;
+    public int ResonanceCount { get; set; } = 0;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
