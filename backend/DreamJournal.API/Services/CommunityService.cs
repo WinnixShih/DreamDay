@@ -17,6 +17,7 @@ public class CommunityService : ICommunityService
     {
         var cutoff = DateTime.UtcNow.AddDays(-7);
 
+        // TODO: 資料量增大後，改用 DB 端聚合查詢（GroupBy in SQL）取代全表載入
         var publicDreams = await _db.Dreams
             .Where(d => d.IsPublic)
             .ToListAsync();
