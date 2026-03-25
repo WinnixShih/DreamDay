@@ -55,4 +55,30 @@ public class DreamsController : ControllerBase
         var dream = await _dreams.AnalyzeAsync(id);
         return dream is null ? NotFound() : Ok(dream);
     }
+
+    [HttpGet("public")]
+    public async Task<ActionResult<List<PublicDreamResponse>>> GetPublic([FromQuery] string? tag = null)
+    {
+        return Ok(await _dreams.GetPublicDreamsAsync(tag));
+    }
+
+    [HttpPost("{id}/share")]
+    public async Task<ActionResult<DreamResponse>> Share(string id)
+    {
+        var dream = await _dreams.ShareDreamAsync(id);
+        return dream is null ? NotFound() : Ok(dream);
+    }
+
+    [HttpPost("{id}/resonate")]
+    public async Task<ActionResult<PublicDreamResponse>> Resonate(string id)
+    {
+        var dream = await _dreams.ResonateDreamAsync(id);
+        return dream is null ? NotFound() : Ok(dream);
+    }
+
+    [HttpGet("{id}/similar")]
+    public async Task<ActionResult<List<PublicDreamResponse>>> GetSimilar(string id)
+    {
+        return Ok(await _dreams.GetSimilarDreamsAsync(id));
+    }
 }
