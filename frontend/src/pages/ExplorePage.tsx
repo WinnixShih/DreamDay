@@ -1,0 +1,71 @@
+import { useState } from 'react'
+import { InsightsBanner } from '../components/dream/InsightsBanner'
+import { PublicDreamCard } from '../components/dream/PublicDreamCard'
+import { TagBadge } from '../components/dream/TagBadge'
+import { Spinner } from '../components/ui/Spinner'
+import { usePublicDreams } from '../hooks/usePublicDreams'
+import { useResonate } from '../hooks/useResonate'
+import { useCommunityInsights } from '../hooks/useCommunityInsights'
+
+export function ExplorePage() {
+  const [activeTag, setActiveTag] = useState<string | undefined>()
+
+  const { data: insights } = useCommunityInsights()
+  const { data: dreams = [], isLoading } = usePublicDreams(activeTag)
+  const resonateMutation = useResonate(activeTag)
+
+  const handleTagClick = (tag: string) => {
+    setActiveTag((prev) => (prev === tag ? undefined : tag))
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-6 px-4 py-8">
+      <h1 className="text-2xl font-bold text-white">探索夢境</h1>
+
+      {insights && <InsightsBanner insights={insights} />}
+
+      {/* Tag 篩選 */}
+      {insights && insights.topTags.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {activeTag && (
+            <button
+              onClick={() => setActiveTag(undefined)}
+              className="text-xs text-gray-500 hover:text-gray-300 px-2"
+            >
+              × 清除篩選
+            </button>
+          )}
+          {insights.topTags.map((tag) => (
+            <TagBadge
+              key={tag}
+              tag={tag}
+              onClick={() => handleTagClick(tag)}
+              active={activeTag === tag}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Feed */}
+      {isLoading ? (
+        <div className="flex justify-center py-12">
+          <Spinner />
+        </div>
+      ) : dreams.length === 0 ? (
+        <p className="text-gray-500 text-center py-12">還沒有公開的夢境</p>
+      ) : (
+        <div className="space-y-4">
+          {dreams.map((dream) => (
+            <PublicDreamCard
+              key={dream.id}
+              dream={dream}
+              onResonate={(id) => resonateMutation.mutate(id)}
+              isResonating={resonateMutation.isPending}
+              onTagClick={handleTagClick}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
