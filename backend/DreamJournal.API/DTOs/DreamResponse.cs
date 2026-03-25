@@ -11,6 +11,9 @@ public class DreamResponse
     public DreamEmotion Emotion { get; set; }
     public DreamType DreamType { get; set; }
     public string? Analysis { get; set; }
+    public string[] Tags { get; set; } = [];
+    public bool IsPublic { get; set; }
+    public int ResonanceCount { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }
