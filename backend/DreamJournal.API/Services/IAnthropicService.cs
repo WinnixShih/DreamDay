@@ -5,4 +5,5 @@ namespace DreamJournal.API.Services;
 public interface IAnthropicService
 {
     Task<string> AnalyzeDreamAsync(Dream dream);
+    Task<string[]> GenerateTagsAsync(string title, string content);
 }

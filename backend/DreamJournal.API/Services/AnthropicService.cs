@@ -65,4 +65,32 @@ public class AnthropicService : IAnthropicService
         var result = await client.Messages.GetClaudeMessageAsync(parameters);
         return ((TextContent)result.Content[0]).Text;
     }
+
+    public async Task<string[]> GenerateTagsAsync(string title, string content)
+    {
+        var prompt = $"""
+            請從以下夢境內容萃取 3–5 個核心主題關鍵字，用繁體中文，單詞形式（如：飛行、追逐、家人），以逗號分隔回傳，不要其他文字。
+            夢境標題：{title}
+            夢境內容：{content}
+            """;
+
+        var client = new AnthropicClient(_apiKey);
+        var parameters = new MessageParameters
+        {
+            Messages = new List<Message> { new Message(RoleType.User, prompt) },
+            MaxTokens = 100,
+            Model = "claude-sonnet-4-20250514",
+            Stream = false
+        };
+
+        var result = await client.Messages.GetClaudeMessageAsync(parameters);
+        var raw = ((TextContent)result.Content[0]).Text;
+
+        return raw
+            .Split(new[] { '，', ',' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(t => t.Trim())
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Take(5)
+            .ToArray();
+    }
 }
