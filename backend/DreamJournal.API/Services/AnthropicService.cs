@@ -74,23 +74,30 @@ public class AnthropicService : IAnthropicService
             夢境內容：{content}
             """;
 
-        var client = new AnthropicClient(_apiKey);
-        var parameters = new MessageParameters
+        try
         {
-            Messages = new List<Message> { new Message(RoleType.User, prompt) },
-            MaxTokens = 100,
-            Model = "claude-sonnet-4-20250514",
-            Stream = false
-        };
+            var client = new AnthropicClient(_apiKey);
+            var parameters = new MessageParameters
+            {
+                Messages = new List<Message> { new Message(RoleType.User, prompt) },
+                MaxTokens = 100,
+                Model = "claude-sonnet-4-20250514",
+                Stream = false
+            };
 
-        var result = await client.Messages.GetClaudeMessageAsync(parameters);
-        var raw = ((TextContent)result.Content[0]).Text;
+            var result = await client.Messages.GetClaudeMessageAsync(parameters);
+            var raw = ((TextContent)result.Content[0]).Text;
 
-        return raw
-            .Split(new[] { '，', ',' }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(t => t.Trim())
-            .Where(t => !string.IsNullOrWhiteSpace(t))
-            .Take(5)
-            .ToArray();
+            return raw
+                .Split(new[] { '，', ',' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(t => t.Trim())
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Take(5)
+                .ToArray();
+        }
+        catch
+        {
+            return [];
+        }
     }
 }
