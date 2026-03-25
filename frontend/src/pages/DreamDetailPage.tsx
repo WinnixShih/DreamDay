@@ -4,12 +4,18 @@ import { Spinner, Button } from '../components/ui'
 import { EmotionBadge } from '../components/dream/EmotionBadge'
 import { DreamTypeBadge } from '../components/dream/DreamTypeBadge'
 import { AnalysisPanel } from '../components/dream/AnalysisPanel'
+import { TagList } from '../components/dream/TagList'
+import { SimilarDreams } from '../components/dream/SimilarDreams'
+import { useShareDream } from '../hooks/useShareDream'
+import { useSimilarDreams } from '../hooks/useSimilarDreams'
 
 export function DreamDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { data: dream, isLoading, error } = useDream(id!)
   const { mutate: deleteDream, isPending: isDeleting } = useDeleteDream()
+  const shareMutation = useShareDream(id!)
+  const { data: similar = [] } = useSimilarDreams(id!, dream?.isPublic ?? false)
 
   if (isLoading) {
     return (
@@ -58,7 +64,32 @@ export function DreamDetailPage() {
         <p className="text-gray-300 whitespace-pre-wrap leading-relaxed">{dream.content}</p>
       </div>
 
+      {/* Tags 區塊 */}
+      <div className="space-y-2">
+        <h3 className="text-gray-400 text-sm font-medium">主題標籤</h3>
+        <TagList
+          tags={dream.tags}
+          onGenerate={dream.isPublic ? undefined : () => shareMutation.mutate()}
+          isGenerating={shareMutation.isPending}
+        />
+      </div>
+
+      {/* 分享 Toggle */}
+      <button
+        onClick={() => shareMutation.mutate()}
+        disabled={shareMutation.isPending}
+        className={`flex items-center gap-2 text-sm px-4 py-2 rounded-lg border transition-colors ${
+          dream.isPublic
+            ? 'border-purple-500 text-purple-400 hover:bg-purple-950'
+            : 'border-gray-600 text-gray-400 hover:border-purple-500 hover:text-purple-400'
+        }`}
+      >
+        {dream.isPublic ? '🌐 已公開分享' : '🔒 私人（點擊分享）'}
+      </button>
+
       <AnalysisPanel dreamId={dream.id} analysis={dream.analysis} />
+
+      {dream.isPublic && <SimilarDreams dreams={similar} />}
     </div>
   )
 }
