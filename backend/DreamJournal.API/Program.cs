@@ -12,6 +12,7 @@ builder.Services.AddDbContext<DreamDbContext>(options =>
 // Services
 builder.Services.AddScoped<IDreamService, DreamService>();
 builder.Services.AddScoped<IAnthropicService, AnthropicService>();
+builder.Services.AddScoped<ICommunityService, CommunityService>();
 
 // Controllers with enum string serialization
 builder.Services.AddControllers()
