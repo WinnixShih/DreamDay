@@ -11,6 +11,9 @@ export interface Dream {
   emotion: DreamEmotion
   dreamType: DreamType
   analysis: string | null
+  tags: string[]
+  isPublic: boolean
+  resonanceCount: number
   createdAt: string
   updatedAt: string
 }
@@ -42,3 +45,21 @@ export const dreamSchema = z.object({
 })
 
 export type DreamFormData = z.infer<typeof dreamSchema>
+
+export interface PublicDream {
+  id: string
+  title: string
+  content: string
+  dreamDate: string
+  emotion: DreamEmotion
+  dreamType: DreamType
+  tags: string[]
+  resonanceCount: number
+}
+
+export interface CommunityInsights {
+  topTags: string[]
+  emotionDistribution: Record<string, number>
+  dreamTypeDistribution: Record<string, number>
+  totalPublicDreams: number
+}
