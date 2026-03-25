@@ -19,5 +19,8 @@ export function useResonate(tag?: string) {
       if (context?.previous)
         queryClient.setQueryData(dreamKeys.public(tag), context.previous)
     },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: dreamKeys.public(tag) })
+    },
   })
 }
