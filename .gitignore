@@ -18,3 +18,10 @@ dist/
 .idea/
 *.suo
 .vs/
+
+# Claude Code / Superpowers
+.claude/
+.superpowers/
+
+# Zip archives
+*.zip
