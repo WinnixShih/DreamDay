@@ -49,49 +49,71 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-dream-bg flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-dream-surface border border-dream-border rounded-xl p-8 flex flex-col gap-6">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-white mb-1">歡迎回來</h1>
-          <p className="text-gray-400 text-sm">登入您的 DreamLog 帳號</p>
+    <div className="min-h-screen bg-gradient-to-br from-dream-bg via-dream-primary/30 to-dream-secondary/20 flex items-center justify-center px-4 relative overflow-hidden">
+      {/* Decoration orbs */}
+      <div className="absolute top-10 left-10 w-72 h-72 bg-gradient-to-br from-dream-primary/40 to-transparent rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-10 right-10 w-72 h-72 bg-gradient-to-br from-dream-secondary/30 to-transparent rounded-full blur-3xl pointer-events-none" />
+
+      <div className="w-full max-w-md relative z-10">
+        <div className="bg-white/80 backdrop-blur-xl border-2 border-dream-border/50 rounded-3xl p-8 flex flex-col gap-6 shadow-2xl shadow-dream-primary/20">
+          <div className="text-center">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-dream-primary to-dream-accent mb-4 text-2xl shadow-lg shadow-dream-primary/30">
+              ✦
+            </div>
+            <h1
+              className="text-3xl font-bold bg-gradient-to-r from-dream-glow to-dream-accent bg-clip-text text-transparent mb-1"
+              style={{ fontFamily: "'Quicksand', sans-serif" }}
+            >
+              歡迎回來
+            </h1>
+            <p className="text-dream-muted text-sm">登入您的 DreamLog 帳號</p>
+          </div>
+
+          {serverError && (
+            <div className="bg-red-50 border-l-4 border-red-400 rounded-lg px-4 py-3 text-red-600 text-sm font-medium">
+              {serverError}
+            </div>
+          )}
+
+          <form onSubmit={(e) => { void handleSubmit(e) }} className="flex flex-col gap-4">
+            <Input
+              label="Email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              error={errors.email}
+              placeholder="you@example.com"
+              autoComplete="email"
+            />
+            <Input
+              label="密碼"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              error={errors.password}
+              placeholder="至少 8 個字元"
+              autoComplete="current-password"
+            />
+            <Button type="submit" variant="primary" isLoading={isLoading} className="w-full justify-center mt-2">
+              登入
+            </Button>
+          </form>
+
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-px bg-dream-border/40" />
+            <span className="text-dream-muted text-xs">或</span>
+            <div className="flex-1 h-px bg-dream-border/40" />
+          </div>
+
+          <p className="text-center text-sm text-dream-muted">
+            還沒有帳號？{' '}
+            <Link to="/register" className="font-semibold text-dream-glow hover:text-dream-accent transition-colors">
+              立即註冊
+            </Link>
+          </p>
         </div>
 
-        {serverError && (
-          <div className="bg-red-900/30 border border-red-500/50 rounded-lg px-4 py-3 text-red-400 text-sm">
-            {serverError}
-          </div>
-        )}
-
-        <form onSubmit={(e) => { void handleSubmit(e) }} className="flex flex-col gap-4">
-          <Input
-            label="Email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={errors.email}
-            placeholder="you@example.com"
-            autoComplete="email"
-          />
-          <Input
-            label="密碼"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={errors.password}
-            placeholder="至少 8 個字元"
-            autoComplete="current-password"
-          />
-          <Button type="submit" variant="primary" isLoading={isLoading} className="w-full justify-center mt-2">
-            登入
-          </Button>
-        </form>
-
-        <p className="text-center text-sm text-gray-400">
-          還沒有帳號？{' '}
-          <Link to="/register" className="text-dream-glow hover:text-white transition-colors">
-            立即註冊
-          </Link>
-        </p>
+        <p className="text-center text-dream-muted/50 text-xs mt-5">您的夢境，我們守護 ✦</p>
       </div>
     </div>
   )
