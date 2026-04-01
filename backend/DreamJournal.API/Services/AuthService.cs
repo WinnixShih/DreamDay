@@ -9,7 +9,7 @@ public class AuthService(DreamDbContext db, IJwtService jwtService) : IAuthServi
 {
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
     {
-        if (await db.Users.AnyAsync(u => u.Email == request.Email))
+        if (await db.Users.AnyAsync(u => u.Email == request.Email.ToLowerInvariant()))
             throw new InvalidOperationException("EMAIL_EXISTS");
 
         if (request.Password.Length < 8)
