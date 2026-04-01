@@ -12,25 +12,33 @@ export function Navbar() {
   }
 
   return (
-    <nav className="bg-dream-surface border-b border-dream-border px-6 py-4 flex items-center justify-between">
-      <Link to="/" className="text-dream-glow text-xl font-bold hover:text-white transition-colors">
-        DreamLog
+    <nav className="bg-white/80 backdrop-blur-md border-b border-dream-border/50 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+      <Link
+        to="/"
+        className="font-bold text-xl bg-gradient-to-r from-dream-glow to-dream-accent bg-clip-text text-transparent hover:opacity-80 transition-opacity"
+        style={{ fontFamily: "'Quicksand', sans-serif" }}
+      >
+        ✦ DreamLog
       </Link>
-      <div className="flex items-center gap-6">
+
+      <div className="flex items-center gap-5">
         <NavLink
           to="/explore"
           className={({ isActive }) =>
-            isActive ? 'text-white font-medium' : 'text-gray-400 hover:text-white transition-colors'
+            isActive
+              ? 'text-dream-glow font-semibold underline underline-offset-4 decoration-dream-primary'
+              : 'text-dream-muted hover:text-dream-glow transition-colors font-medium'
           }
         >
           探索
         </NavLink>
+
         {isAuthenticated ? (
           <>
             <Link to="/dreams/new">
               <Button variant="primary">記錄夢境</Button>
             </Link>
-            <span className="text-gray-400 text-sm">{user?.email}</span>
+            <span className="text-dream-muted text-sm hidden sm:block">{user?.email}</span>
             <Button variant="secondary" onClick={() => { void handleLogout() }}>
               登出
             </Button>
