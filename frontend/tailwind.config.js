@@ -5,12 +5,25 @@ export default {
     extend: {
       colors: {
         dream: {
-          bg: '#0f0a1e',
-          surface: '#1a1035',
-          border: '#2d2060',
-          accent: '#7c3aed',
-          glow: '#a78bfa',
+          bg:        '#f0f9fc',
+          surface:   '#ffffff',
+          border:    '#c0e9f0',
+          primary:   '#e0ffff',
+          accent:    '#d4a5f5',
+          secondary: '#f8a8d8',
+          glow:      '#0088aa',
+          text:      '#1a4d5e',
+          muted:     '#5a8a97',
         },
+      },
+      keyframes: {
+        fadeInUp: {
+          '0%':   { opacity: '0', transform: 'translateY(12px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'fade-in-up': 'fadeInUp 0.4s ease-out',
       },
     },
   },
