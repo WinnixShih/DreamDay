@@ -40,13 +40,16 @@ public class DreamService : IDreamService
             .FirstOrDefaultAsync(d => d.ShortId == id);
         if (dream is null) return null;
         // Deny access if the dream has no owner or owner doesn't match
-        if (dream.User is null || dream.User.ShortId != userId) return null;
+        if (dream.User is null || dream.User.ShortId != userId)
+            throw new UnauthorizedAccessException("NOT_OWNER");
         return ToResponse(dream);
     }
 
     public async Task<DreamResponse> CreateAsync(CreateDreamRequest request, string userId)
     {
         var userGuid = await GetUserGuidAsync(userId);
+        if (userGuid == null)
+            throw new UnauthorizedAccessException("USER_NOT_FOUND");
         var dream = new Dream
         {
             Title = request.Title,
@@ -67,7 +70,8 @@ public class DreamService : IDreamService
             .Include(d => d.User)
             .FirstOrDefaultAsync(d => d.ShortId == id);
         if (dream is null) return null;
-        if (dream.User is null || dream.User.ShortId != userId) return null;
+        if (dream.User is null || dream.User.ShortId != userId)
+            throw new UnauthorizedAccessException("NOT_OWNER");
 
         dream.Title = request.Title;
         dream.Content = request.Content;
@@ -85,7 +89,8 @@ public class DreamService : IDreamService
             .Include(d => d.User)
             .FirstOrDefaultAsync(d => d.ShortId == id);
         if (dream is null) return false;
-        if (dream.User is null || dream.User.ShortId != userId) return false;
+        if (dream.User is null || dream.User.ShortId != userId)
+            throw new UnauthorizedAccessException("NOT_OWNER");
 
         _db.Dreams.Remove(dream);
         await _db.SaveChangesAsync();
@@ -98,7 +103,8 @@ public class DreamService : IDreamService
             .Include(d => d.User)
             .FirstOrDefaultAsync(d => d.ShortId == id);
         if (dream is null) return null;
-        if (dream.User is null || dream.User.ShortId != userId) return null;
+        if (dream.User is null || dream.User.ShortId != userId)
+            throw new UnauthorizedAccessException("NOT_OWNER");
 
         dream.Analysis = await _anthropic.AnalyzeDreamAsync(dream);
         await _db.SaveChangesAsync();
@@ -111,7 +117,8 @@ public class DreamService : IDreamService
             .Include(d => d.User)
             .FirstOrDefaultAsync(d => d.ShortId == id);
         if (dream is null) return null;
-        if (dream.User is null || dream.User.ShortId != userId) return null;
+        if (dream.User is null || dream.User.ShortId != userId)
+            throw new UnauthorizedAccessException("NOT_OWNER");
 
         if (!dream.IsPublic)
         {

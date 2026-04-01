@@ -126,7 +126,7 @@ public class DreamServiceTests
     }
 
     [Fact]
-    public async Task GetByIdAsync_OtherOwner_ReturnsNull()
+    public async Task GetByIdAsync_OtherOwner_ThrowsUnauthorizedAccessException()
     {
         // Arrange
         using var db = CreateDbContext();
@@ -136,11 +136,9 @@ public class DreamServiceTests
         await db.SaveChangesAsync();
         var service = CreateService(db);
 
-        // Act: different user tries to access
-        var result = await service.GetByIdAsync(dream.ShortId, "wrongUser1");
-
-        // Assert
-        Assert.Null(result);
+        // Act & Assert: different user tries to access → 403
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => service.GetByIdAsync(dream.ShortId, "wrongUser1"));
     }
 
     [Fact]
@@ -207,6 +205,67 @@ public class DreamServiceTests
         Assert.Equal(new DateOnly(2024, 2, 2), result.DreamDate);
         Assert.Equal(DreamEmotion.Anxious, result.Emotion);
         Assert.Equal(DreamType.Nightmare, result.DreamType);
+    }
+
+    [Fact]
+    public async Task CreateAsync_InvalidUserId_ThrowsUnauthorizedAccessException()
+    {
+        // Arrange
+        using var db = CreateDbContext();
+        // Note: no user seeded in DB
+        var service = CreateService(db);
+        var request = new CreateDreamRequest
+        {
+            Title = "Ghost Dream",
+            Content = "...",
+            DreamDate = new DateOnly(2024, 1, 1),
+            Emotion = DreamEmotion.Neutral,
+            DreamType = DreamType.Normal
+        };
+
+        // Act & Assert: userId that doesn't exist in DB → 403
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => service.CreateAsync(request, "nonexistentUserId"));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_OtherOwner_ThrowsUnauthorizedAccessException()
+    {
+        // Arrange
+        using var db = CreateDbContext();
+        var user = await SeedUserAsync(db);
+        var dream = new Dream { Title = "My Dream", Content = "...", DreamDate = new DateOnly(2024, 1, 1), Emotion = DreamEmotion.Neutral, DreamType = DreamType.Normal, UserId = user.Id };
+        db.Dreams.Add(dream);
+        await db.SaveChangesAsync();
+        var service = CreateService(db);
+        var request = new UpdateDreamRequest
+        {
+            Title = "Hacked Title",
+            Content = "Hacked Content",
+            DreamDate = new DateOnly(2024, 1, 1),
+            Emotion = DreamEmotion.Neutral,
+            DreamType = DreamType.Normal
+        };
+
+        // Act & Assert: wrong user tries to update → 403
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => service.UpdateAsync(dream.ShortId, request, "wrongUser1"));
+    }
+
+    [Fact]
+    public async Task DeleteAsync_OtherOwner_ThrowsUnauthorizedAccessException()
+    {
+        // Arrange
+        using var db = CreateDbContext();
+        var user = await SeedUserAsync(db);
+        var dream = new Dream { Title = "My Dream", Content = "...", DreamDate = new DateOnly(2024, 1, 1), Emotion = DreamEmotion.Neutral, DreamType = DreamType.Normal, UserId = user.Id };
+        db.Dreams.Add(dream);
+        await db.SaveChangesAsync();
+        var service = CreateService(db);
+
+        // Act & Assert: wrong user tries to delete → 403
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => service.DeleteAsync(dream.ShortId, "wrongUser1"));
     }
 
     [Fact]

@@ -37,9 +37,16 @@ public class DreamsController : ControllerBase
     {
         var userId = GetCurrentUserId();
         if (userId is null) return Unauthorized();
-        var dream = await _dreams.GetByIdAsync(id, userId);
-        if (dream is null) return NotFound();
-        return Ok(dream);
+        try
+        {
+            var dream = await _dreams.GetByIdAsync(id, userId);
+            if (dream is null) return NotFound();
+            return Ok(dream);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
     }
 
     [HttpPost]
@@ -58,9 +65,16 @@ public class DreamsController : ControllerBase
     {
         var userId = GetCurrentUserId();
         if (userId is null) return Unauthorized();
-        var dream = await _dreams.UpdateAsync(id, request, userId);
-        if (dream is null) return NotFound();
-        return Ok(dream);
+        try
+        {
+            var dream = await _dreams.UpdateAsync(id, request, userId);
+            if (dream is null) return NotFound();
+            return Ok(dream);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
     }
 
     [HttpDelete("{id}")]
@@ -69,8 +83,15 @@ public class DreamsController : ControllerBase
     {
         var userId = GetCurrentUserId();
         if (userId is null) return Unauthorized();
-        var deleted = await _dreams.DeleteAsync(id, userId);
-        return deleted ? NoContent() : NotFound();
+        try
+        {
+            var deleted = await _dreams.DeleteAsync(id, userId);
+            return deleted ? NoContent() : NotFound();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
     }
 
     [HttpPost("{id}/analyze")]
@@ -79,9 +100,16 @@ public class DreamsController : ControllerBase
     {
         var userId = GetCurrentUserId();
         if (userId is null) return Unauthorized();
-        var dream = await _dreams.AnalyzeAsync(id, userId);
-        if (dream is null) return NotFound();
-        return Ok(dream);
+        try
+        {
+            var dream = await _dreams.AnalyzeAsync(id, userId);
+            if (dream is null) return NotFound();
+            return Ok(dream);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
     }
 
     [HttpGet("public")]
@@ -97,9 +125,16 @@ public class DreamsController : ControllerBase
     {
         var userId = GetCurrentUserId();
         if (userId is null) return Unauthorized();
-        var dream = await _dreams.ShareDreamAsync(id, userId);
-        if (dream is null) return NotFound();
-        return Ok(dream);
+        try
+        {
+            var dream = await _dreams.ShareDreamAsync(id, userId);
+            if (dream is null) return NotFound();
+            return Ok(dream);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
     }
 
     [HttpPost("{id}/resonate")]
