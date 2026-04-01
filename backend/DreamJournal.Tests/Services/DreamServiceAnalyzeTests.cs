@@ -8,6 +8,8 @@ namespace DreamJournal.Tests.Services;
 
 public class DreamServiceAnalyzeTests
 {
+    private const string TestUserShortId = "testUsr1";
+
     private static (DreamDbContext db, IAnthropicService anthropic, DreamService service) CreateSetup()
     {
         var options = new DbContextOptionsBuilder<DreamDbContext>()
@@ -19,18 +21,33 @@ public class DreamServiceAnalyzeTests
         return (db, anthropic, service);
     }
 
+    private static async Task<User> SeedUserAsync(DreamDbContext db)
+    {
+        var user = new User
+        {
+            ShortId = TestUserShortId,
+            Email = "test@example.com",
+            PasswordHash = "hash"
+        };
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        return user;
+    }
+
     [Fact]
     public async Task AnalyzeAsync_ExistingDream_CallsAnthropicAndSavesResult()
     {
         // Arrange
         var (db, anthropic, service) = CreateSetup();
+        var user = await SeedUserAsync(db);
         var dream = new Dream
         {
             Title = "Flying Dream",
             Content = "I was flying over the mountains",
             DreamDate = new DateOnly(2024, 4, 10),
             Emotion = DreamEmotion.Excited,
-            DreamType = DreamType.LucidDream
+            DreamType = DreamType.LucidDream,
+            UserId = user.Id
         };
         db.Dreams.Add(dream);
         await db.SaveChangesAsync();
@@ -39,7 +56,7 @@ public class DreamServiceAnalyzeTests
         anthropic.AnalyzeDreamAsync(Arg.Any<Dream>()).Returns(expectedAnalysis);
 
         // Act
-        var result = await service.AnalyzeAsync(dream.ShortId);
+        var result = await service.AnalyzeAsync(dream.ShortId, TestUserShortId);
 
         // Assert
         Assert.NotNull(result);
@@ -60,7 +77,7 @@ public class DreamServiceAnalyzeTests
         var (db, anthropic, service) = CreateSetup();
 
         // Act
-        var result = await service.AnalyzeAsync("nonexistentid");
+        var result = await service.AnalyzeAsync("nonexistentid", TestUserShortId);
 
         // Assert
         Assert.Null(result);
@@ -72,6 +89,7 @@ public class DreamServiceAnalyzeTests
     {
         // Arrange
         var (db, anthropic, service) = CreateSetup();
+        var user = await SeedUserAsync(db);
         var dream = new Dream
         {
             Title = "Ocean Dream",
@@ -79,7 +97,8 @@ public class DreamServiceAnalyzeTests
             DreamDate = new DateOnly(2024, 5, 1),
             Emotion = DreamEmotion.Peaceful,
             DreamType = DreamType.Normal,
-            IsPublic = false
+            IsPublic = false,
+            UserId = user.Id
         };
         db.Dreams.Add(dream);
         await db.SaveChangesAsync();
@@ -88,7 +107,7 @@ public class DreamServiceAnalyzeTests
         anthropic.GenerateTagsAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(generatedTags);
 
         // Act
-        var result = await service.ShareDreamAsync(dream.ShortId);
+        var result = await service.ShareDreamAsync(dream.ShortId, TestUserShortId);
 
         // Assert
         Assert.NotNull(result);
@@ -103,6 +122,7 @@ public class DreamServiceAnalyzeTests
     {
         // Arrange
         var (db, anthropic, service) = CreateSetup();
+        var user = await SeedUserAsync(db);
         var dream = new Dream
         {
             Title = "Already Public Dream",
@@ -111,13 +131,14 @@ public class DreamServiceAnalyzeTests
             Emotion = DreamEmotion.Happy,
             DreamType = DreamType.Normal,
             IsPublic = true,
-            Tags = new[] { "existing", "tags" }
+            Tags = new[] { "existing", "tags" },
+            UserId = user.Id
         };
         db.Dreams.Add(dream);
         await db.SaveChangesAsync();
 
         // Act
-        var result = await service.ShareDreamAsync(dream.ShortId);
+        var result = await service.ShareDreamAsync(dream.ShortId, TestUserShortId);
 
         // Assert
         Assert.NotNull(result);

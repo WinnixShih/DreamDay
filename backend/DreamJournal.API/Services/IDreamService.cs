@@ -4,16 +4,17 @@ namespace DreamJournal.API.Services;
 
 public interface IDreamService
 {
-    Task<List<DreamResponse>> GetAllAsync();
-    Task<DreamResponse?> GetByIdAsync(string id);
-    Task<DreamResponse> CreateAsync(CreateDreamRequest request);
-    Task<DreamResponse?> UpdateAsync(string id, UpdateDreamRequest request);
-    Task<bool> DeleteAsync(string id);
-    Task<DreamResponse?> AnalyzeAsync(string id);
+    // Authenticated operations (require userId = User.ShortId from JWT)
+    Task<List<DreamResponse>> GetAllAsync(string userId);
+    Task<DreamResponse?> GetByIdAsync(string id, string userId);
+    Task<DreamResponse> CreateAsync(CreateDreamRequest request, string userId);
+    Task<DreamResponse?> UpdateAsync(string id, UpdateDreamRequest request, string userId);
+    Task<bool> DeleteAsync(string id, string userId);
+    Task<DreamResponse?> AnalyzeAsync(string id, string userId);
+    Task<DreamResponse?> ShareDreamAsync(string id, string userId);
 
-    // Community
+    // Community (public, no auth required)
     Task<List<PublicDreamResponse>> GetPublicDreamsAsync(string? tag = null);
-    Task<DreamResponse?> ShareDreamAsync(string id);
     Task<PublicDreamResponse?> ResonateDreamAsync(string id);
     Task<List<PublicDreamResponse>> GetSimilarDreamsAsync(string id);
 }

@@ -9,6 +9,8 @@ namespace DreamJournal.Tests.Services;
 
 public class DreamServiceTests
 {
+    private const string TestUserShortId = "testUsr1";
+
     private static DreamDbContext CreateDbContext()
     {
         var options = new DbContextOptionsBuilder<DreamDbContext>()
@@ -23,20 +25,35 @@ public class DreamServiceTests
         return new DreamService(db, anthropic);
     }
 
+    /// <summary>Add a test user and return the User entity.</summary>
+    private static async Task<User> SeedUserAsync(DreamDbContext db)
+    {
+        var user = new User
+        {
+            ShortId = TestUserShortId,
+            Email = "test@example.com",
+            PasswordHash = "hash"
+        };
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        return user;
+    }
+
     [Fact]
     public async Task GetAllAsync_ReturnsAllDreams_OrderedByDreamDateDesc()
     {
         // Arrange
         using var db = CreateDbContext();
+        var user = await SeedUserAsync(db);
         db.Dreams.AddRange(
-            new Dream { Title = "Older Dream", Content = "...", DreamDate = new DateOnly(2024, 1, 1), Emotion = DreamEmotion.Happy, DreamType = DreamType.Normal },
-            new Dream { Title = "Newer Dream", Content = "...", DreamDate = new DateOnly(2024, 6, 15), Emotion = DreamEmotion.Peaceful, DreamType = DreamType.Normal }
+            new Dream { Title = "Older Dream", Content = "...", DreamDate = new DateOnly(2024, 1, 1), Emotion = DreamEmotion.Happy, DreamType = DreamType.Normal, UserId = user.Id },
+            new Dream { Title = "Newer Dream", Content = "...", DreamDate = new DateOnly(2024, 6, 15), Emotion = DreamEmotion.Peaceful, DreamType = DreamType.Normal, UserId = user.Id }
         );
         await db.SaveChangesAsync();
         var service = CreateService(db);
 
         // Act
-        var result = await service.GetAllAsync();
+        var result = await service.GetAllAsync(TestUserShortId);
 
         // Assert
         Assert.Equal(2, result.Count);
@@ -45,17 +62,45 @@ public class DreamServiceTests
     }
 
     [Fact]
+    public async Task GetAllAsync_OnlyReturnsOwnDreams()
+    {
+        // Arrange
+        using var db = CreateDbContext();
+        var user = await SeedUserAsync(db);
+
+        // Another user's dream
+        var otherUser = new User { ShortId = "otherUsr2", Email = "other@example.com", PasswordHash = "hash" };
+        db.Users.Add(otherUser);
+        await db.SaveChangesAsync();
+
+        db.Dreams.AddRange(
+            new Dream { Title = "My Dream", Content = "...", DreamDate = new DateOnly(2024, 1, 1), Emotion = DreamEmotion.Happy, DreamType = DreamType.Normal, UserId = user.Id },
+            new Dream { Title = "Other Dream", Content = "...", DreamDate = new DateOnly(2024, 1, 2), Emotion = DreamEmotion.Happy, DreamType = DreamType.Normal, UserId = otherUser.Id }
+        );
+        await db.SaveChangesAsync();
+        var service = CreateService(db);
+
+        // Act
+        var result = await service.GetAllAsync(TestUserShortId);
+
+        // Assert
+        Assert.Single(result);
+        Assert.Equal("My Dream", result[0].Title);
+    }
+
+    [Fact]
     public async Task GetByIdAsync_ExistingId_ReturnsDream()
     {
         // Arrange
         using var db = CreateDbContext();
-        var dream = new Dream { Title = "Test Dream", Content = "Dream content", DreamDate = new DateOnly(2024, 3, 10), Emotion = DreamEmotion.Excited, DreamType = DreamType.LucidDream };
+        var user = await SeedUserAsync(db);
+        var dream = new Dream { Title = "Test Dream", Content = "Dream content", DreamDate = new DateOnly(2024, 3, 10), Emotion = DreamEmotion.Excited, DreamType = DreamType.LucidDream, UserId = user.Id };
         db.Dreams.Add(dream);
         await db.SaveChangesAsync();
         var service = CreateService(db);
 
         // Act
-        var result = await service.GetByIdAsync(dream.ShortId);
+        var result = await service.GetByIdAsync(dream.ShortId, TestUserShortId);
 
         // Assert
         Assert.NotNull(result);
@@ -74,7 +119,25 @@ public class DreamServiceTests
         var service = CreateService(db);
 
         // Act
-        var result = await service.GetByIdAsync("nonexist");
+        var result = await service.GetByIdAsync("nonexist", TestUserShortId);
+
+        // Assert
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_OtherOwner_ReturnsNull()
+    {
+        // Arrange
+        using var db = CreateDbContext();
+        var user = await SeedUserAsync(db);
+        var dream = new Dream { Title = "Test Dream", Content = "...", DreamDate = new DateOnly(2024, 3, 10), Emotion = DreamEmotion.Happy, DreamType = DreamType.Normal, UserId = user.Id };
+        db.Dreams.Add(dream);
+        await db.SaveChangesAsync();
+        var service = CreateService(db);
+
+        // Act: different user tries to access
+        var result = await service.GetByIdAsync(dream.ShortId, "wrongUser1");
 
         // Assert
         Assert.Null(result);
@@ -85,6 +148,7 @@ public class DreamServiceTests
     {
         // Arrange
         using var db = CreateDbContext();
+        var user = await SeedUserAsync(db);
         var service = CreateService(db);
         var request = new CreateDreamRequest
         {
@@ -96,7 +160,7 @@ public class DreamServiceTests
         };
 
         // Act
-        var result = await service.CreateAsync(request);
+        var result = await service.CreateAsync(request, TestUserShortId);
 
         // Assert
         Assert.NotNull(result);
@@ -107,8 +171,8 @@ public class DreamServiceTests
         Assert.Equal("A wonderful dream", result.Content);
         Assert.Equal(new DateOnly(2024, 5, 20), result.DreamDate);
 
-        // Verify it's persisted
-        var fetched = await service.GetByIdAsync(result.Id);
+        // Verify it's persisted — use the same userId
+        var fetched = await service.GetByIdAsync(result.Id, TestUserShortId);
         Assert.NotNull(fetched);
         Assert.Equal("New Dream", fetched.Title);
     }
@@ -118,7 +182,8 @@ public class DreamServiceTests
     {
         // Arrange
         using var db = CreateDbContext();
-        var dream = new Dream { Title = "Original Title", Content = "Original Content", DreamDate = new DateOnly(2024, 1, 1), Emotion = DreamEmotion.Neutral, DreamType = DreamType.Normal };
+        var user = await SeedUserAsync(db);
+        var dream = new Dream { Title = "Original Title", Content = "Original Content", DreamDate = new DateOnly(2024, 1, 1), Emotion = DreamEmotion.Neutral, DreamType = DreamType.Normal, UserId = user.Id };
         db.Dreams.Add(dream);
         await db.SaveChangesAsync();
         var service = CreateService(db);
@@ -133,7 +198,7 @@ public class DreamServiceTests
         };
 
         // Act
-        var result = await service.UpdateAsync(dream.ShortId, updateRequest);
+        var result = await service.UpdateAsync(dream.ShortId, updateRequest, TestUserShortId);
 
         // Assert
         Assert.NotNull(result);
@@ -160,7 +225,7 @@ public class DreamServiceTests
         };
 
         // Act
-        var result = await service.UpdateAsync("doesnotexist", request);
+        var result = await service.UpdateAsync("doesnotexist", request, TestUserShortId);
 
         // Assert
         Assert.Null(result);
@@ -171,17 +236,18 @@ public class DreamServiceTests
     {
         // Arrange
         using var db = CreateDbContext();
-        var dream = new Dream { Title = "To Delete", Content = "Content", DreamDate = new DateOnly(2024, 1, 1), Emotion = DreamEmotion.Neutral, DreamType = DreamType.Normal };
+        var user = await SeedUserAsync(db);
+        var dream = new Dream { Title = "To Delete", Content = "Content", DreamDate = new DateOnly(2024, 1, 1), Emotion = DreamEmotion.Neutral, DreamType = DreamType.Normal, UserId = user.Id };
         db.Dreams.Add(dream);
         await db.SaveChangesAsync();
         var service = CreateService(db);
 
         // Act
-        var deleted = await service.DeleteAsync(dream.ShortId);
+        var deleted = await service.DeleteAsync(dream.ShortId, TestUserShortId);
 
         // Assert
         Assert.True(deleted);
-        var fetched = await service.GetByIdAsync(dream.ShortId);
+        var fetched = await service.GetByIdAsync(dream.ShortId, TestUserShortId);
         Assert.Null(fetched);
     }
 
@@ -193,7 +259,7 @@ public class DreamServiceTests
         var service = CreateService(db);
 
         // Act
-        var result = await service.DeleteAsync("doesnotexist");
+        var result = await service.DeleteAsync("doesnotexist", TestUserShortId);
 
         // Assert
         Assert.False(result);

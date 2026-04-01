@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using DreamJournal.API.DTOs;
 using DreamJournal.API.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DreamJournal.API.Controllers;
@@ -15,61 +17,93 @@ public class DreamsController : ControllerBase
         _dreams = dreams;
     }
 
+    // JWT "sub" claim contains the user's ShortId
+    private string? GetCurrentUserId() =>
+        User.FindFirstValue("sub")
+        ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
+
     [HttpGet]
+    [Authorize]
     public async Task<ActionResult<List<DreamResponse>>> GetAll()
     {
-        return Ok(await _dreams.GetAllAsync());
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        return Ok(await _dreams.GetAllAsync(userId));
     }
 
     [HttpGet("{id}")]
+    [Authorize]
     public async Task<ActionResult<DreamResponse>> GetById(string id)
     {
-        var dream = await _dreams.GetByIdAsync(id);
-        return dream is null ? NotFound() : Ok(dream);
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        var dream = await _dreams.GetByIdAsync(id, userId);
+        if (dream is null) return NotFound();
+        return Ok(dream);
     }
 
     [HttpPost]
+    [Authorize]
     public async Task<ActionResult<DreamResponse>> Create([FromBody] CreateDreamRequest request)
     {
-        var dream = await _dreams.CreateAsync(request);
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        var dream = await _dreams.CreateAsync(request, userId);
         return CreatedAtAction(nameof(GetById), new { id = dream.Id }, dream);
     }
 
     [HttpPut("{id}")]
+    [Authorize]
     public async Task<ActionResult<DreamResponse>> Update(string id, [FromBody] UpdateDreamRequest request)
     {
-        var dream = await _dreams.UpdateAsync(id, request);
-        return dream is null ? NotFound() : Ok(dream);
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        var dream = await _dreams.UpdateAsync(id, request, userId);
+        if (dream is null) return NotFound();
+        return Ok(dream);
     }
 
     [HttpDelete("{id}")]
+    [Authorize]
     public async Task<IActionResult> Delete(string id)
     {
-        var deleted = await _dreams.DeleteAsync(id);
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        var deleted = await _dreams.DeleteAsync(id, userId);
         return deleted ? NoContent() : NotFound();
     }
 
     [HttpPost("{id}/analyze")]
+    [Authorize]
     public async Task<ActionResult<DreamResponse>> Analyze(string id)
     {
-        var dream = await _dreams.AnalyzeAsync(id);
-        return dream is null ? NotFound() : Ok(dream);
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        var dream = await _dreams.AnalyzeAsync(id, userId);
+        if (dream is null) return NotFound();
+        return Ok(dream);
     }
 
     [HttpGet("public")]
+    [AllowAnonymous]
     public async Task<ActionResult<List<PublicDreamResponse>>> GetPublic([FromQuery] string? tag = null)
     {
         return Ok(await _dreams.GetPublicDreamsAsync(tag));
     }
 
     [HttpPost("{id}/share")]
+    [Authorize]
     public async Task<ActionResult<DreamResponse>> Share(string id)
     {
-        var dream = await _dreams.ShareDreamAsync(id);
-        return dream is null ? NotFound() : Ok(dream);
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        var dream = await _dreams.ShareDreamAsync(id, userId);
+        if (dream is null) return NotFound();
+        return Ok(dream);
     }
 
     [HttpPost("{id}/resonate")]
+    [AllowAnonymous]
     public async Task<ActionResult<PublicDreamResponse>> Resonate(string id)
     {
         var dream = await _dreams.ResonateDreamAsync(id);
@@ -77,6 +111,7 @@ public class DreamsController : ControllerBase
     }
 
     [HttpGet("{id}/similar")]
+    [AllowAnonymous]
     public async Task<ActionResult<List<PublicDreamResponse>>> GetSimilar(string id)
     {
         return Ok(await _dreams.GetSimilarDreamsAsync(id));
