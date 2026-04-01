@@ -6,7 +6,7 @@ import { LoginPage } from './LoginPage'
 const mockLogin = vi.fn()
 const mockNavigate = vi.fn()
 
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../context/useAuth', () => ({
   useAuth: () => ({
     login: mockLogin,
     isAuthenticated: false,

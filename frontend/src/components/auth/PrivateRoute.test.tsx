@@ -3,11 +3,11 @@ import { vi, describe, it, expect } from 'vitest'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { PrivateRoute } from './PrivateRoute'
 
-vi.mock('../../context/AuthContext', () => ({
+vi.mock('../../context/useAuth', () => ({
   useAuth: vi.fn(),
 }))
 
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 
 function renderPrivateRoute(children: React.ReactNode = <div>Protected Content</div>) {
   return render(

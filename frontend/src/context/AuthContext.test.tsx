@@ -1,6 +1,7 @@
 import { render, screen, act, waitFor } from '@testing-library/react'
 import { vi, describe, it, expect, beforeEach } from 'vitest'
-import { AuthProvider, useAuth } from './AuthContext'
+import { AuthProvider } from './AuthContext'
+import { useAuth } from './useAuth'
 
 // Mock authApi before imports resolve
 vi.mock('../api/auth', () => ({
