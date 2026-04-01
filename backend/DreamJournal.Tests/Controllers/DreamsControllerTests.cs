@@ -1,19 +1,53 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using DreamJournal.API.Data;
 using DreamJournal.API.DTOs;
 using DreamJournal.API.Models;
 using DreamJournal.API.Services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using NSubstitute;
 
 namespace DreamJournal.Tests.Controllers;
+
+/// <summary>
+/// Test authentication handler that authenticates any request with a "Test" scheme
+/// and injects a fixed userId claim ("sub" = TestUserShortId).
+/// </summary>
+public class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>
+{
+    public const string TestUserShortId = "testUsr1";
+
+    public TestAuthHandler(
+        IOptionsMonitor<AuthenticationSchemeOptions> options,
+        ILoggerFactory logger,
+        UrlEncoder encoder)
+        : base(options, logger, encoder) { }
+
+    protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+    {
+        var claims = new[]
+        {
+            new Claim("sub", TestUserShortId),
+            new Claim(ClaimTypes.NameIdentifier, TestUserShortId),
+        };
+        var identity = new ClaimsIdentity(claims, "Test");
+        var principal = new ClaimsPrincipal(identity);
+        var ticket = new AuthenticationTicket(principal, "Test");
+        return Task.FromResult(AuthenticateResult.Success(ticket));
+    }
+}
 
 public class TestWebApplicationFactory : WebApplicationFactory<Program>
 {
@@ -40,6 +74,10 @@ public class TestWebApplicationFactory : WebApplicationFactory<Program>
                 mock.GenerateTagsAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(new[] { "tag1", "tag2" });
                 return mock;
             });
+
+            // Replace JWT authentication with test scheme that auto-authenticates
+            services.AddAuthentication("Test")
+                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
         });
 
         builder.UseEnvironment("Test");
@@ -60,6 +98,26 @@ public class DreamsControllerTests : IClassFixture<TestWebApplicationFactory>
     {
         _factory = factory;
         _client = factory.CreateClient();
+        // All authenticated requests use "Test" scheme token
+        _client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Test", "anything");
+    }
+
+    /// <summary>Seed the test user into the InMemory DB so CreateAsync can resolve UserId.</summary>
+    private async Task EnsureTestUserExistsAsync()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DreamDbContext>();
+        if (!await db.Users.AnyAsync(u => u.ShortId == TestAuthHandler.TestUserShortId))
+        {
+            db.Users.Add(new User
+            {
+                ShortId = TestAuthHandler.TestUserShortId,
+                Email = "controller-test@example.com",
+                PasswordHash = "hash"
+            });
+            await db.SaveChangesAsync();
+        }
     }
 
     private CreateDreamRequest BuildValidRequest(string title = "Test Dream") => new()
@@ -74,6 +132,9 @@ public class DreamsControllerTests : IClassFixture<TestWebApplicationFactory>
     [Fact]
     public async Task GetAll_ReturnsOkWithArray()
     {
+        // Arrange
+        await EnsureTestUserExistsAsync();
+
         // Act
         var response = await _client.GetAsync("/api/dreams");
 
@@ -89,6 +150,7 @@ public class DreamsControllerTests : IClassFixture<TestWebApplicationFactory>
     public async Task GetById_ExistingId_ReturnsOk()
     {
         // Arrange — create a dream first
+        await EnsureTestUserExistsAsync();
         var createRequest = BuildValidRequest("Controller Test Dream");
         var createResponse = await _client.PostAsJsonAsync("/api/dreams", createRequest);
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
@@ -112,6 +174,9 @@ public class DreamsControllerTests : IClassFixture<TestWebApplicationFactory>
     [Fact]
     public async Task GetById_NonExistingId_Returns404()
     {
+        // Arrange
+        await EnsureTestUserExistsAsync();
+
         // Act
         var response = await _client.GetAsync("/api/dreams/doesnotexist");
 
@@ -123,6 +188,7 @@ public class DreamsControllerTests : IClassFixture<TestWebApplicationFactory>
     public async Task Create_ValidRequest_Returns201WithLocationHeader()
     {
         // Arrange
+        await EnsureTestUserExistsAsync();
         var request = BuildValidRequest("New Dream via HTTP");
 
         // Act

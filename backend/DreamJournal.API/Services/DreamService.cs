@@ -16,39 +16,62 @@ public class DreamService : IDreamService
         _anthropic = anthropic;
     }
 
-    public async Task<List<DreamResponse>> GetAllAsync()
+    // Resolve ShortId → Guid (returns null if user not found)
+    private async Task<Guid?> GetUserGuidAsync(string shortId)
+    {
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.ShortId == shortId);
+        return user?.Id;
+    }
+
+    public async Task<List<DreamResponse>> GetAllAsync(string userId)
     {
         var dreams = await _db.Dreams
+            .Include(d => d.User)
+            .Where(d => d.User != null && d.User.ShortId == userId)
             .OrderByDescending(d => d.DreamDate)
             .ToListAsync();
         return dreams.Select(ToResponse).ToList();
     }
 
-    public async Task<DreamResponse?> GetByIdAsync(string id)
+    public async Task<DreamResponse?> GetByIdAsync(string id, string userId)
     {
-        var dream = await _db.Dreams.FirstOrDefaultAsync(d => d.ShortId == id);
-        return dream is null ? null : ToResponse(dream);
+        var dream = await _db.Dreams
+            .Include(d => d.User)
+            .FirstOrDefaultAsync(d => d.ShortId == id);
+        if (dream is null) return null;
+        // Deny access if the dream has no owner or owner doesn't match
+        if (dream.User is null || dream.User.ShortId != userId)
+            throw new UnauthorizedAccessException("NOT_OWNER");
+        return ToResponse(dream);
     }
 
-    public async Task<DreamResponse> CreateAsync(CreateDreamRequest request)
+    public async Task<DreamResponse> CreateAsync(CreateDreamRequest request, string userId)
     {
+        var userGuid = await GetUserGuidAsync(userId);
+        if (userGuid == null)
+            throw new UnauthorizedAccessException("USER_NOT_FOUND");
         var dream = new Dream
         {
             Title = request.Title,
             Content = request.Content,
             DreamDate = request.DreamDate,
             Emotion = request.Emotion,
-            DreamType = request.DreamType
+            DreamType = request.DreamType,
+            UserId = userGuid
         };
         _db.Dreams.Add(dream);
         await _db.SaveChangesAsync();
         return ToResponse(dream);
     }
 
-    public async Task<DreamResponse?> UpdateAsync(string id, UpdateDreamRequest request)
+    public async Task<DreamResponse?> UpdateAsync(string id, UpdateDreamRequest request, string userId)
     {
-        var dream = await _db.Dreams.FirstOrDefaultAsync(d => d.ShortId == id);
+        var dream = await _db.Dreams
+            .Include(d => d.User)
+            .FirstOrDefaultAsync(d => d.ShortId == id);
         if (dream is null) return null;
+        if (dream.User is null || dream.User.ShortId != userId)
+            throw new UnauthorizedAccessException("NOT_OWNER");
 
         dream.Title = request.Title;
         dream.Content = request.Content;
@@ -60,45 +83,42 @@ public class DreamService : IDreamService
         return ToResponse(dream);
     }
 
-    public async Task<bool> DeleteAsync(string id)
+    public async Task<bool> DeleteAsync(string id, string userId)
     {
-        var dream = await _db.Dreams.FirstOrDefaultAsync(d => d.ShortId == id);
+        var dream = await _db.Dreams
+            .Include(d => d.User)
+            .FirstOrDefaultAsync(d => d.ShortId == id);
         if (dream is null) return false;
+        if (dream.User is null || dream.User.ShortId != userId)
+            throw new UnauthorizedAccessException("NOT_OWNER");
 
         _db.Dreams.Remove(dream);
         await _db.SaveChangesAsync();
         return true;
     }
 
-    public async Task<DreamResponse?> AnalyzeAsync(string id)
+    public async Task<DreamResponse?> AnalyzeAsync(string id, string userId)
     {
-        var dream = await _db.Dreams.FirstOrDefaultAsync(d => d.ShortId == id);
+        var dream = await _db.Dreams
+            .Include(d => d.User)
+            .FirstOrDefaultAsync(d => d.ShortId == id);
         if (dream is null) return null;
+        if (dream.User is null || dream.User.ShortId != userId)
+            throw new UnauthorizedAccessException("NOT_OWNER");
 
         dream.Analysis = await _anthropic.AnalyzeDreamAsync(dream);
         await _db.SaveChangesAsync();
         return ToResponse(dream);
     }
 
-    public async Task<List<PublicDreamResponse>> GetPublicDreamsAsync(string? tag = null)
+    public async Task<DreamResponse?> ShareDreamAsync(string id, string userId)
     {
-        var query = _db.Dreams.Where(d => d.IsPublic);
-
-        if (!string.IsNullOrWhiteSpace(tag))
-            query = query.Where(d => d.Tags.Contains(tag));
-
-        var dreams = await query
-            .OrderByDescending(d => d.CreatedAt)
-            .Take(50)
-            .ToListAsync();
-
-        return dreams.Select(ToPublicResponse).ToList();
-    }
-
-    public async Task<DreamResponse?> ShareDreamAsync(string id)
-    {
-        var dream = await _db.Dreams.FirstOrDefaultAsync(d => d.ShortId == id);
+        var dream = await _db.Dreams
+            .Include(d => d.User)
+            .FirstOrDefaultAsync(d => d.ShortId == id);
         if (dream is null) return null;
+        if (dream.User is null || dream.User.ShortId != userId)
+            throw new UnauthorizedAccessException("NOT_OWNER");
 
         if (!dream.IsPublic)
         {
@@ -116,6 +136,21 @@ public class DreamService : IDreamService
 
         await _db.SaveChangesAsync();
         return ToResponse(dream);
+    }
+
+    public async Task<List<PublicDreamResponse>> GetPublicDreamsAsync(string? tag = null)
+    {
+        var query = _db.Dreams.Where(d => d.IsPublic);
+
+        if (!string.IsNullOrWhiteSpace(tag))
+            query = query.Where(d => d.Tags.Contains(tag));
+
+        var dreams = await query
+            .OrderByDescending(d => d.CreatedAt)
+            .Take(50)
+            .ToListAsync();
+
+        return dreams.Select(ToPublicResponse).ToList();
     }
 
     public async Task<PublicDreamResponse?> ResonateDreamAsync(string id)
