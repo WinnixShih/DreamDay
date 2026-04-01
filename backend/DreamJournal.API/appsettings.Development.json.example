@@ -6,6 +6,8 @@
     "ApiKey": "sk-ant-YOUR_KEY_HERE"
   },
   "Jwt": {
-    "Secret": "YOUR_JWT_SECRET_HERE_AT_LEAST_32_CHARS_LONG"
+    "Secret": "YOUR_JWT_SECRET_HERE_AT_LEAST_32_CHARS_LONG",
+    "Issuer": "DreamJournal",
+    "Audience": "DreamJournal-Users"
   }
 }

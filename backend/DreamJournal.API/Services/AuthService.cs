@@ -27,7 +27,7 @@ public class AuthService(DreamDbContext db, IJwtService jwtService) : IAuthServi
         return new AuthResponse(token, new UserInfo(user.ShortId, user.Email));
     }
 
-    public async Task<AuthResponse> LoginAsync(LoginRequest request)
+    public async Task<(AuthResponse Response, string RefreshToken)> LoginAsync(LoginRequest request)
     {
         var user = await db.Users
             .FirstOrDefaultAsync(u => u.Email == request.Email.ToLowerInvariant());
@@ -35,8 +35,25 @@ public class AuthService(DreamDbContext db, IJwtService jwtService) : IAuthServi
         if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
             throw new UnauthorizedAccessException("INVALID_CREDENTIALS");
 
-        var token = jwtService.GenerateAccessToken(user.ShortId, user.Email);
-        return new AuthResponse(token, new UserInfo(user.ShortId, user.Email));
+        var accessToken = jwtService.GenerateAccessToken(user.ShortId, user.Email);
+
+        var refreshTokenValue = jwtService.GenerateRefreshToken();
+        var refreshToken = new RefreshToken
+        {
+            UserId = user.Id,
+            Token = refreshTokenValue,
+            ExpiresAt = DateTime.UtcNow.AddDays(7)
+        };
+        db.RefreshTokens.Add(refreshToken);
+        await db.SaveChangesAsync();
+
+        return (new AuthResponse(accessToken, new UserInfo(user.ShortId, user.Email)), refreshTokenValue);
+    }
+
+    public async Task<UserInfo?> GetUserInfoAsync(string shortId)
+    {
+        var user = await db.Users.FirstOrDefaultAsync(u => u.ShortId == shortId);
+        return user == null ? null : new UserInfo(user.ShortId, user.Email);
     }
 
     public async Task<(string AccessToken, string NewRefreshToken)> RefreshAsync(string refreshToken)

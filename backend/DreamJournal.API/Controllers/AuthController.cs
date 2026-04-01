@@ -1,19 +1,17 @@
-using DreamJournal.API.Data;
 using DreamJournal.API.DTOs;
-using DreamJournal.API.Models;
 using DreamJournal.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace DreamJournal.API.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController(IAuthService authService, DreamDbContext db, IJwtService jwtService) : ControllerBase
+public class AuthController(IAuthService authService, IWebHostEnvironment env) : ControllerBase
 {
     private const string RefreshTokenCookie = "refreshToken";
+    private bool IsDevEnvironment => env.IsDevelopment();
 
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
@@ -38,25 +36,14 @@ public class AuthController(IAuthService authService, DreamDbContext db, IJwtSer
     {
         try
         {
-            var result = await authService.LoginAsync(request);
+            var (result, refreshTokenValue) = await authService.LoginAsync(request);
 
-            // Issue refresh token as httpOnly cookie
-            var user = await db.Users.FirstAsync(u => u.Email == request.Email.ToLowerInvariant());
-            var refreshToken = new RefreshToken
-            {
-                UserId = user.Id,
-                Token = jwtService.GenerateRefreshToken(),
-                ExpiresAt = DateTime.UtcNow.AddDays(7)
-            };
-            db.RefreshTokens.Add(refreshToken);
-            await db.SaveChangesAsync();
-
-            Response.Cookies.Append(RefreshTokenCookie, refreshToken.Token, new CookieOptions
+            Response.Cookies.Append(RefreshTokenCookie, refreshTokenValue, new CookieOptions
             {
                 HttpOnly = true,
                 SameSite = SameSiteMode.Strict,
                 Expires = DateTimeOffset.UtcNow.AddDays(7),
-                Secure = false // set to true in production
+                Secure = !IsDevEnvironment
             });
 
             return Ok(result);
@@ -83,7 +70,7 @@ public class AuthController(IAuthService authService, DreamDbContext db, IJwtSer
                 HttpOnly = true,
                 SameSite = SameSiteMode.Strict,
                 Expires = DateTimeOffset.UtcNow.AddDays(7),
-                Secure = false // set to true in production
+                Secure = !IsDevEnvironment
             });
 
             return Ok(new { token = newAccessToken });
@@ -113,9 +100,9 @@ public class AuthController(IAuthService authService, DreamDbContext db, IJwtSer
             ?? User.FindFirstValue("sub");
         if (userId == null) return Unauthorized();
 
-        var user = await db.Users.FirstOrDefaultAsync(u => u.ShortId == userId);
-        if (user == null) return NotFound();
+        var userInfo = await authService.GetUserInfoAsync(userId);
+        if (userInfo == null) return NotFound();
 
-        return Ok(new UserInfo(user.ShortId, user.Email));
+        return Ok(userInfo);
     }
 }
