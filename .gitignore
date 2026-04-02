@@ -22,9 +22,10 @@ dist/
 # Claude Code / Superpowers
 .claude/
 .superpowers/
+docs/superpowers/
 
-# Agent 執行紀錄（狀態和 prompt 進 git，logs 不進 git）
-.agents/logs/
+# Agent 本地設定（個人使用，不進 repo）
+.agents/
 
 # Zip archives
 *.zip
