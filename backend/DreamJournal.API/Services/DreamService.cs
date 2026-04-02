@@ -138,6 +138,34 @@ public class DreamService : IDreamService
         return ToResponse(dream);
     }
 
+    public async Task<DreamStatsResponse> GetStatsAsync(string userId, int days)
+    {
+        var cutoff = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-days));
+        var dreams = await _db.Dreams
+            .Include(d => d.User)
+            .Where(d => d.User != null && d.User.ShortId == userId && d.DreamDate >= cutoff)
+            .OrderBy(d => d.DreamDate)
+            .ToListAsync();
+
+        var emotionValues = new Dictionary<DreamEmotion, double>
+        {
+            { DreamEmotion.Happy,   5 },
+            { DreamEmotion.Excited, 4 },
+            { DreamEmotion.Peaceful,3 },
+            { DreamEmotion.Neutral, 2 },
+            { DreamEmotion.Anxious, 1 },
+            { DreamEmotion.Fearful, 0 },
+        };
+
+        var entries = dreams.Select(d => new DreamStatsEntry(
+            d.DreamDate.ToString("yyyy-MM-dd"),
+            emotionValues[d.Emotion],
+            d.Emotion.ToString()
+        )).ToList();
+
+        return new DreamStatsResponse(entries);
+    }
+
     public async Task<List<PublicDreamResponse>> GetPublicDreamsAsync(string? tag = null)
     {
         var query = _db.Dreams.Where(d => d.IsPublic);
