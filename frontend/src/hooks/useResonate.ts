@@ -11,7 +11,9 @@ export function useResonate(tag?: string) {
       await queryClient.cancelQueries({ queryKey: dreamKeys.public(tag) })
       const previous = queryClient.getQueryData<PublicDream[]>(dreamKeys.public(tag))
       queryClient.setQueryData<PublicDream[]>(dreamKeys.public(tag), (old) =>
-        old?.map((d) => d.id === id ? { ...d, resonanceCount: d.resonanceCount + 1 } : d)
+        old?.map((d) =>
+          d.id === id ? { ...d, resonanceCount: d.resonanceCount + 1, hasResonated: true } : d
+        )
       )
       return { previous }
     },

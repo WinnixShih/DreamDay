@@ -61,6 +61,26 @@ DreamLog/
 └── SPEC.md                 完整規格書
 ```
 
+## Git Commit 規範
+
+**每個 commit 只做一件事。** 不要把多個功能或層次的變更打包成一個 commit。
+
+分段原則：
+- Model/Migration 是一個 commit
+- Service 邏輯是一個 commit
+- Controller 是一個 commit
+- 前端 type/hook/component 各自是獨立 commit（或依關聯性合理分組）
+
+範例（BL-013 共鳴防重複）：
+```
+feat(BL-013): 新增 DreamResonance model 與 EF migration
+feat(BL-013): 後端防重複共鳴邏輯（DreamService + IDreamService）
+feat(BL-013): controller 共鳴 endpoint 改為 Authorize，回傳 409
+feat(BL-013): 前端共鳴按鈕顯示已共鳴狀態
+```
+
+---
+
 ## 注意事項
 
 - **後端 enum 序列化**：DB 存整數，API 回傳字串（JsonStringEnumConverter）— 前端接收 `"Happy"` 不是 `0`

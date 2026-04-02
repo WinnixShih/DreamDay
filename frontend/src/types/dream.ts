@@ -55,6 +55,7 @@ export interface PublicDream {
   dreamType: DreamType
   tags: string[]
   resonanceCount: number
+  hasResonated: boolean
 }
 
 export interface DreamStatsEntry {

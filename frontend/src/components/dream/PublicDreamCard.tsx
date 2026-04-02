@@ -11,6 +11,8 @@ interface PublicDreamCardProps {
 }
 
 export function PublicDreamCard({ dream, onResonate, isResonating, onTagClick }: PublicDreamCardProps) {
+  const canResonate = !dream.hasResonated && !isResonating
+
   return (
     <div className="bg-dream-surface border border-dream-border rounded-xl p-5 space-y-3 shadow-sm">
       <div className="flex items-center gap-2 flex-wrap">
@@ -27,11 +29,16 @@ export function PublicDreamCard({ dream, onResonate, isResonating, onTagClick }:
       <div className="flex items-center justify-between pt-1">
         <span className="text-dream-muted text-xs">{dream.dreamDate}</span>
         <button
-          onClick={() => onResonate(dream.id)}
-          disabled={isResonating}
-          className="flex items-center gap-1.5 text-dream-accent hover:text-dream-glow text-sm transition-colors disabled:opacity-50"
+          onClick={() => canResonate && onResonate(dream.id)}
+          disabled={!canResonate}
+          title={dream.hasResonated ? '已共鳴' : '共鳴'}
+          className={`flex items-center gap-1.5 text-sm transition-colors disabled:cursor-not-allowed ${
+            dream.hasResonated
+              ? 'text-dream-glow opacity-70'
+              : 'text-dream-accent hover:text-dream-glow disabled:opacity-50'
+          }`}
         >
-          💜 共鳴 {dream.resonanceCount}
+          {dream.hasResonated ? '💜' : '🤍'} 共鳴 {dream.resonanceCount}
         </button>
       </div>
     </div>

@@ -166,7 +166,7 @@ public class DreamService : IDreamService
         return new DreamStatsResponse(entries);
     }
 
-    public async Task<List<PublicDreamResponse>> GetPublicDreamsAsync(string? tag = null)
+    public async Task<List<PublicDreamResponse>> GetPublicDreamsAsync(string? tag = null, string? currentUserId = null)
     {
         var query = _db.Dreams.Where(d => d.IsPublic);
 
@@ -178,17 +178,33 @@ public class DreamService : IDreamService
             .Take(50)
             .ToListAsync();
 
-        return dreams.Select(ToPublicResponse).ToList();
+        HashSet<string> resonatedIds = [];
+        if (currentUserId is not null)
+        {
+            var dreamIds = dreams.Select(d => d.ShortId).ToList();
+            resonatedIds = (await _db.DreamResonances
+                .Where(r => r.UserId == currentUserId && dreamIds.Contains(r.DreamShortId))
+                .Select(r => r.DreamShortId)
+                .ToListAsync())
+                .ToHashSet();
+        }
+
+        return dreams.Select(d => ToPublicResponse(d, resonatedIds.Contains(d.ShortId))).ToList();
     }
 
-    public async Task<PublicDreamResponse?> ResonateDreamAsync(string id)
+    public async Task<PublicDreamResponse?> ResonateDreamAsync(string id, string userId)
     {
         var dream = await _db.Dreams.FirstOrDefaultAsync(d => d.ShortId == id && d.IsPublic);
         if (dream is null) return null;
 
+        var alreadyResonated = await _db.DreamResonances
+            .AnyAsync(r => r.UserId == userId && r.DreamShortId == id);
+        if (alreadyResonated) throw new InvalidOperationException("already_resonated");
+
+        _db.DreamResonances.Add(new Models.DreamResonance { UserId = userId, DreamShortId = id });
         dream.ResonanceCount++;
         await _db.SaveChangesAsync();
-        return ToPublicResponse(dream);
+        return ToPublicResponse(dream, hasResonated: true);
     }
 
     public async Task<List<PublicDreamResponse>> GetSimilarDreamsAsync(string id)
@@ -227,7 +243,7 @@ public class DreamService : IDreamService
         UpdatedAt = dream.UpdatedAt
     };
 
-    private static PublicDreamResponse ToPublicResponse(Dream dream) => new()
+    private static PublicDreamResponse ToPublicResponse(Dream dream, bool hasResonated = false) => new()
     {
         Id = dream.ShortId,
         Title = dream.Title,
@@ -236,6 +252,7 @@ public class DreamService : IDreamService
         Emotion = dream.Emotion,
         DreamType = dream.DreamType,
         Tags = dream.Tags,
-        ResonanceCount = dream.ResonanceCount
+        ResonanceCount = dream.ResonanceCount,
+        HasResonated = hasResonated
     };
 }
