@@ -61,7 +61,23 @@ DreamLog/
 └── SPEC.md                 完整規格書
 ```
 
-## Git Commit 規範
+## Git 分支與 Commit 規範
+
+### 分支規則
+
+**任何新功能或修正都必須在獨立分支上開發，不得直接 commit 到 main。**
+
+分支命名格式：
+- 功能：`feat/{BL-ID}-{slug}`（例：`feat/BL-005-dream-calendar`）
+- 修正：`fix/{slug}`（例：`fix/frontend-ci-lint`）
+- Sprint 整體：`feat/sprint{N}-{slug}`（例：`feat/sprint4-calendar-pattern-analysis`）
+
+流程：
+1. 從 main 建立 feature branch：`git checkout -b feat/BL-xxx-slug`
+2. 在 feature branch 上 commit
+3. 開 PR → review → merge 回 main
+
+### Commit 分段規範
 
 **每個 commit 只做一件事。** 不要把多個功能或層次的變更打包成一個 commit。
 
