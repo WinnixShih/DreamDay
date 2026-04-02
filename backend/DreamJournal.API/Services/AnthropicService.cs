@@ -110,19 +110,19 @@ public class AnthropicService : IAnthropicService
 
         var dreamText = string.Join("\n\n---\n\n", dreamSummaries);
 
-        var prompt = $"""
-            你是一位夢境模式分析師。以下是用戶最近 {dreams.Count} 個夢境記錄，請分析其中重複出現的主題與模式。
+        var prompt = $$"""
+            你是一位夢境模式分析師。以下是用戶最近 {{dreams.Count}} 個夢境記錄，請分析其中重複出現的主題與模式。
 
-            {dreamText}
+            {{dreamText}}
 
             請用 JSON 格式回答，結構如下（只回傳 JSON，不要其他文字）：
-            {{
+            {
               "themes": [
-                {{ "name": "主題名稱", "count": 出現次數, "description": "簡短說明（20字內）" }}
+                { "name": "主題名稱", "count": 出現次數, "description": "簡短說明（20字內）" }
               ],
               "emotionTrend": "情緒趨勢的文字描述（50字內）",
               "insight": "綜合洞察（60字內，語氣溫和且具洞察力）"
-            }}
+            }
 
             themes 最多 5 個，按出現次數由多到少排序。
             """;
@@ -132,7 +132,7 @@ public class AnthropicService : IAnthropicService
         {
             Messages = new List<Message> { new Message(RoleType.User, prompt) },
             MaxTokens = 2000,
-            Model = AnthropicModels.Claude3Haiku,
+            Model = "claude-haiku-4-20250514",
         };
         var response = await client.Messages.GetClaudeMessageAsync(parameters);
         var json = ((TextContent)response.Content[0]).Text.Trim();
