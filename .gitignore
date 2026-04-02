@@ -29,3 +29,6 @@ docs/superpowers/
 
 # Zip archives
 *.zip
+
+# Personal seed scripts
+scripts/seed-my-*.sql
