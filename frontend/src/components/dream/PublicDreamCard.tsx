@@ -12,7 +12,7 @@ interface PublicDreamCardProps {
 
 export function PublicDreamCard({ dream, onResonate, isResonating, onTagClick }: PublicDreamCardProps) {
   return (
-    <div className="bg-surface border border-border rounded-xl p-5 space-y-3">
+    <div className="bg-dream-surface border border-dream-border rounded-xl p-5 space-y-3 shadow-sm">
       <div className="flex items-center gap-2 flex-wrap">
         <DreamTypeBadge dreamType={dream.dreamType} />
         <EmotionBadge emotion={dream.emotion} />
@@ -21,15 +21,15 @@ export function PublicDreamCard({ dream, onResonate, isResonating, onTagClick }:
         ))}
       </div>
 
-      <h3 className="text-white font-semibold text-lg">{dream.title}</h3>
-      <p className="text-gray-300 text-sm line-clamp-3">{dream.content}</p>
+      <h3 className="text-dream-glow font-semibold text-lg">{dream.title}</h3>
+      <p className="text-dream-text/70 text-sm line-clamp-3">{dream.content}</p>
 
       <div className="flex items-center justify-between pt-1">
-        <span className="text-gray-500 text-xs">{dream.dreamDate}</span>
+        <span className="text-dream-muted text-xs">{dream.dreamDate}</span>
         <button
           onClick={() => onResonate(dream.id)}
           disabled={isResonating}
-          className="flex items-center gap-1.5 text-purple-400 hover:text-purple-300 text-sm transition-colors disabled:opacity-50"
+          className="flex items-center gap-1.5 text-dream-accent hover:text-dream-glow text-sm transition-colors disabled:opacity-50"
         >
           💜 共鳴 {dream.resonanceCount}
         </button>

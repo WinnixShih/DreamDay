@@ -23,5 +23,8 @@ dist/
 .claude/
 .superpowers/
 
+# Agent 執行紀錄（狀態和 prompt 進 git，logs 不進 git）
+.agents/logs/
+
 # Zip archives
 *.zip

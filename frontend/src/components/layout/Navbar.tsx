@@ -26,8 +26,8 @@ export function Navbar() {
           to="/explore"
           className={({ isActive }) =>
             isActive
-              ? 'text-dream-glow font-semibold underline underline-offset-4 decoration-dream-primary'
-              : 'text-dream-muted hover:text-dream-glow transition-colors font-medium'
+              ? 'bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text font-semibold px-4 py-2 rounded-xl transition-all duration-200'
+              : 'text-dream-muted hover:text-dream-glow transition-colors font-medium px-4 py-2'
           }
         >
           探索
@@ -37,17 +37,25 @@ export function Navbar() {
           <>
             <NavLink
               to="/dreams"
+              end
               className={({ isActive }) =>
                 isActive
-                  ? 'text-dream-glow font-semibold underline underline-offset-4 decoration-dream-primary'
-                  : 'text-dream-muted hover:text-dream-glow transition-colors font-medium'
+                  ? 'bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text font-semibold px-4 py-2 rounded-xl transition-all duration-200'
+                  : 'text-dream-muted hover:text-dream-glow transition-colors font-medium px-4 py-2'
               }
             >
               我的夢境
             </NavLink>
-            <Link to="/dreams/new">
-              <Button variant="primary">記錄夢境</Button>
-            </Link>
+            <NavLink
+              to="/dreams/new"
+              className={({ isActive }) =>
+                isActive
+                  ? 'bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text font-semibold px-4 py-2 rounded-xl transition-all duration-200'
+                  : 'text-dream-muted hover:text-dream-glow transition-colors font-medium px-4 py-2'
+              }
+            >
+              記錄夢境
+            </NavLink>
             <span className="text-dream-muted text-sm hidden sm:block">{user?.email}</span>
             <Button variant="secondary" onClick={() => { void handleLogout() }}>
               登出

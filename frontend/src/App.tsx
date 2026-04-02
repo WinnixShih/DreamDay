@@ -32,6 +32,14 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: 'dreams',
+        element: (
+          <PrivateRoute>
+            <DreamListPage />
+          </PrivateRoute>
+        ),
+      },
+      {
         path: 'dreams/new',
         element: (
           <PrivateRoute>

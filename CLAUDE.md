@@ -70,6 +70,39 @@ DreamLog/
 - **appsettings.Development.json**：已加入 .gitignore，請參考 `.example` 檔案建立
 - **TypeScript strict mode**：`verbatimModuleSyntax` 啟用，type-only import 需加 `type` 關鍵字
 
+## 多 Agent 自主開發系統
+
+本專案使用多 Agent 系統自主迭代開發。Agent 間透過 `.agents/` 目錄下的 markdown 檔案溝通。
+
+### 角色分工
+
+| 角色 | Prompt | 職責 |
+|------|--------|------|
+| Orchestrator | `.agents/prompts/orchestrator.md` | 每 30 分鐘觸發，調度其他 agent |
+| PM | `.agents/prompts/pm.md` | 維護 backlog、撰寫規格、每日摘要 |
+| Architect | `.agents/prompts/architect.md` | 技術設計、任務分解 |
+| Engineer | `.agents/prompts/engineer.md` | 在 worktree 中實作功能 |
+| QA | `.agents/prompts/qa.md` | 測試驗證、品質報告 |
+| UI/UX | `.agents/prompts/uiux.md` | 設計審查、視覺一致性 |
+| DevOps | `.agents/prompts/devops.md` | CI/CD、Docker、部署 |
+
+### CEO 互動
+
+- **看進度：** 讀 `.agents/ceo/daily-digest.md`
+- **下指令：** 在 `.agents/ceo/directives.md` 新增一條，Orchestrator 下次執行時處理
+- **看任務板：** `.agents/state/sprint-board.md`
+- **看產品 backlog：** `.agents/state/backlog.md`
+
+### 手動觸發 Agent
+
+若需要手動觸發某個 agent，只需在 Claude Code 中說：
+> 「讀取 .agents/prompts/orchestrator.md，按照調度邏輯執行一次。」
+
+或指定角色：
+> 「以 PM 角色執行，讀取 .agents/prompts/pm.md。」
+
+---
+
 ## 環境設定
 
 `backend/DreamJournal.API/appsettings.Development.json`（不進 git）：

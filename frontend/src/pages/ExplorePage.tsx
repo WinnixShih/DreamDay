@@ -20,7 +20,7 @@ export function ExplorePage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-bold text-white">探索夢境</h1>
+      <h1 className="text-2xl font-bold text-dream-glow">探索夢境</h1>
 
       {insights && <InsightsBanner insights={insights} />}
 
