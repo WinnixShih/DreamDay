@@ -35,6 +35,16 @@ export function Navbar() {
 
         {isAuthenticated ? (
           <>
+            <NavLink
+              to="/dreams"
+              className={({ isActive }) =>
+                isActive
+                  ? 'text-dream-glow font-semibold underline underline-offset-4 decoration-dream-primary'
+                  : 'text-dream-muted hover:text-dream-glow transition-colors font-medium'
+              }
+            >
+              我的夢境
+            </NavLink>
             <Link to="/dreams/new">
               <Button variant="primary">記錄夢境</Button>
             </Link>
