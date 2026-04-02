@@ -8,6 +8,7 @@ public class DreamDbContext(DbContextOptions<DreamDbContext> options) : DbContex
     public DbSet<Dream> Dreams => Set<Dream>();
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<DreamResonance> DreamResonances => Set<DreamResonance>();
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
@@ -82,6 +83,15 @@ public class DreamDbContext(DbContextOptions<DreamDbContext> options) : DbContex
                 .HasForeignKey(x => x.UserId)
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<DreamResonance>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.UserId).IsRequired().HasMaxLength(21);
+            e.Property(x => x.DreamShortId).IsRequired().HasMaxLength(8);
+            e.HasIndex(x => new { x.UserId, x.DreamShortId }).IsUnique();
+            e.Property(x => x.CreatedAt).HasColumnType("timestamp with time zone");
         });
     }
 }

@@ -89,6 +89,33 @@ namespace DreamJournal.API.Migrations
                     b.ToTable("Dreams");
                 });
 
+            modelBuilder.Entity("DreamJournal.API.Models.DreamResonance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DreamShortId")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("character varying(21)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "DreamShortId")
+                        .IsUnique();
+
+                    b.ToTable("DreamResonances");
+                });
+
             modelBuilder.Entity("DreamJournal.API.Models.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
