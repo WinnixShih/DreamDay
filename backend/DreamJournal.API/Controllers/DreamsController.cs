@@ -171,4 +171,22 @@ public class DreamsController : ControllerBase
     {
         return Ok(await _dreams.GetSimilarDreamsAsync(id));
     }
+
+    [HttpPost("pattern-analysis")]
+    [Authorize]
+    public async Task<ActionResult<PatternAnalysisResponse>> AnalyzePatterns(
+        [FromBody] PatternAnalysisRequest request)
+    {
+        if (request.Days is not (7 or 30 or 90)) request.Days = 30;
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        try
+        {
+            return Ok(await _dreams.AnalyzePatternsAsync(userId, request.Days));
+        }
+        catch (InvalidOperationException ex) when (ex.Message == "NOT_ENOUGH_DREAMS")
+        {
+            return BadRequest(new { message = "夢境記錄不足，請至少記錄 3 個夢境後再分析" });
+        }
+    }
 }

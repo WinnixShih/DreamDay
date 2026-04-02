@@ -9,6 +9,7 @@ import { EditDreamPage } from './pages/EditDreamPage'
 import { ExplorePage } from './pages/ExplorePage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { PatternAnalysisPage } from './pages/PatternAnalysisPage'
 
 const router = createBrowserRouter([
   {
@@ -53,6 +54,14 @@ const router = createBrowserRouter([
         element: (
           <PrivateRoute>
             <EditDreamPage />
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: 'my-dreams/patterns',
+        element: (
+          <PrivateRoute>
+            <PatternAnalysisPage />
           </PrivateRoute>
         ),
       },

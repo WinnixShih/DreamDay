@@ -74,3 +74,17 @@ export interface CommunityInsights {
   dreamTypeDistribution: Record<string, number>
   totalPublicDreams: number
 }
+
+export interface PatternTheme {
+  name: string
+  count: number
+  description: string
+}
+
+export interface PatternAnalysisResult {
+  themes: PatternTheme[]
+  emotionTrend: string
+  insight: string
+  dreamCount: number
+  analyzedAt: string
+}

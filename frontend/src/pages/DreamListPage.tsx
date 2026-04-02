@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useDreams } from '../hooks'
 import { DreamCard } from '../components/dream/DreamCard'
+import { DreamCalendar } from '../components/dream/DreamCalendar'
 import { EmotionTrendChart } from '../components/dream/EmotionTrendChart'
 import { Spinner } from '../components/ui'
 import { Link } from 'react-router-dom'
@@ -8,6 +9,7 @@ import type { DreamType } from '../types/dream'
 import { DREAM_TYPE_LABELS } from '../types/dream'
 
 type TimeRange = 'all' | 'week' | 'month'
+type ViewMode = 'list' | 'calendar'
 
 const TIME_RANGE_LABELS: Record<TimeRange, string> = {
   all: '全部',
@@ -26,6 +28,14 @@ export function DreamListPage() {
   const { data: dreams, isLoading, error } = useDreams()
   const [timeRange, setTimeRange] = useState<TimeRange>('all')
   const [dreamType, setDreamType] = useState<DreamType | 'all'>('all')
+  const [viewMode, setViewMode] = useState<ViewMode>('list')
+
+  function handleDateClick(dreamId: string) {
+    setViewMode('list')
+    setTimeout(() => {
+      document.getElementById('dream-' + dreamId)?.scrollIntoView({ behavior: 'smooth' })
+    }, 100)
+  }
 
   const filteredDreams = useMemo(() => {
     if (!dreams) return []
@@ -91,54 +101,96 @@ export function DreamListPage() {
 
       <EmotionTrendChart />
 
-      {/* Filter chips */}
-      <div className="flex flex-wrap gap-3 mb-8">
-        <div className="flex gap-2">
-          {(Object.keys(TIME_RANGE_LABELS) as TimeRange[]).map((range) => (
-            <button
-              key={range}
-              onClick={() => setTimeRange(range)}
-              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
-                timeRange === range
-                  ? 'bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text shadow-md shadow-dream-primary/30'
-                  : 'bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30'
-              }`}
-            >
-              {TIME_RANGE_LABELS[range]}
-            </button>
-          ))}
-        </div>
-
-        <div className="w-px bg-dream-border/30 self-stretch hidden sm:block" />
-
-        <div className="flex gap-2 flex-wrap">
-          {DREAM_TYPE_FILTERS.map(({ value, label }) => (
-            <button
-              key={value}
-              onClick={() => setDreamType(value)}
-              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
-                dreamType === value
-                  ? 'bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text shadow-md shadow-dream-primary/30'
-                  : 'bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+      {/* View mode tabs */}
+      <div className="flex gap-2 flex-wrap mb-6">
+        <button
+          onClick={() => setViewMode('list')}
+          className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
+            viewMode === 'list'
+              ? 'bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text shadow-md shadow-dream-primary/30'
+              : 'bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30'
+          }`}
+        >
+          列表
+        </button>
+        <button
+          onClick={() => setViewMode('calendar')}
+          className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
+            viewMode === 'calendar'
+              ? 'bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text shadow-md shadow-dream-primary/30'
+              : 'bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30'
+          }`}
+        >
+          日曆
+        </button>
+        <Link
+          to="/my-dreams/patterns"
+          className="px-3 py-1.5 rounded-full text-sm font-medium bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30 transition-all duration-200"
+        >
+          模式分析
+        </Link>
       </div>
 
-      {filteredDreams.length === 0 ? (
-        <div className="text-center py-16">
-          <p className="text-dream-muted text-lg">沒有符合條件的夢境</p>
-          <p className="text-dream-muted/60 text-sm mt-2">試試調整篩選條件</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredDreams.map((dream) => (
-            <DreamCard key={dream.id} dream={dream} />
-          ))}
-        </div>
+      {/* Calendar mode */}
+      {viewMode === 'calendar' && (
+        <DreamCalendar dreams={dreams ?? []} onDateClick={handleDateClick} />
+      )}
+
+      {/* List mode */}
+      {viewMode === 'list' && (
+        <>
+          {/* Filter chips */}
+          <div className="flex flex-wrap gap-3 mb-8">
+            <div className="flex gap-2">
+              {(Object.keys(TIME_RANGE_LABELS) as TimeRange[]).map((range) => (
+                <button
+                  key={range}
+                  onClick={() => setTimeRange(range)}
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
+                    timeRange === range
+                      ? 'bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text shadow-md shadow-dream-primary/30'
+                      : 'bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30'
+                  }`}
+                >
+                  {TIME_RANGE_LABELS[range]}
+                </button>
+              ))}
+            </div>
+
+            <div className="w-px bg-dream-border/30 self-stretch hidden sm:block" />
+
+            <div className="flex gap-2 flex-wrap">
+              {DREAM_TYPE_FILTERS.map(({ value, label }) => (
+                <button
+                  key={value}
+                  onClick={() => setDreamType(value)}
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
+                    dreamType === value
+                      ? 'bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text shadow-md shadow-dream-primary/30'
+                      : 'bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {filteredDreams.length === 0 ? (
+            <div className="text-center py-16">
+              <p className="text-dream-muted text-lg">沒有符合條件的夢境</p>
+              <p className="text-dream-muted/60 text-sm mt-2">試試調整篩選條件</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredDreams.map((dream) => (
+                <div key={dream.id} id={`dream-${dream.id}`}>
+                  <DreamCard dream={dream} />
+                </div>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   )
