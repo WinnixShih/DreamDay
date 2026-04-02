@@ -126,7 +126,8 @@ public class DreamsController : ControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<List<PublicDreamResponse>>> GetPublic([FromQuery] string? tag = null)
     {
-        return Ok(await _dreams.GetPublicDreamsAsync(tag));
+        var currentUserId = GetCurrentUserId();
+        return Ok(await _dreams.GetPublicDreamsAsync(tag, currentUserId));
     }
 
     [HttpPost("{id}/share")]
@@ -148,11 +149,20 @@ public class DreamsController : ControllerBase
     }
 
     [HttpPost("{id}/resonate")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<ActionResult<PublicDreamResponse>> Resonate(string id)
     {
-        var dream = await _dreams.ResonateDreamAsync(id);
-        return dream is null ? NotFound() : Ok(dream);
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        try
+        {
+            var dream = await _dreams.ResonateDreamAsync(id, userId);
+            return dream is null ? NotFound() : Ok(dream);
+        }
+        catch (InvalidOperationException)
+        {
+            return Conflict(new { message = "已經共鳴過這個夢境了" });
+        }
     }
 
     [HttpGet("{id}/similar")]

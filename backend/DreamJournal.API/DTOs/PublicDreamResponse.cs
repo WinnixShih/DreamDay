@@ -12,4 +12,5 @@ public class PublicDreamResponse
     public DreamType DreamType { get; set; }
     public string[] Tags { get; set; } = [];
     public int ResonanceCount { get; set; }
+    public bool HasResonated { get; set; }
 }
