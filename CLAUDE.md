@@ -67,6 +67,8 @@ DreamLog/
 
 **任何新功能或修正都必須在獨立分支上開發，不得直接 commit 到 main。**
 
+> **對 Claude Code 的強制要求：** 執行任何檔案修改前，必須先確認目前分支。若在 `main` 或 `master`，必須立即 `git checkout -b <branch>` 建立新分支，再進行任何修改。這條規則沒有例外，包含 `.gitignore`、`CLAUDE.md` 等設定檔。
+
 分支命名格式：
 - 功能：`feat/{BL-ID}-{slug}`（例：`feat/BL-005-dream-calendar`）
 - 修正：`fix/{slug}`（例：`fix/frontend-ci-lint`）
