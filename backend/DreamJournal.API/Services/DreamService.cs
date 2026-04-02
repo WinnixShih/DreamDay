@@ -2,6 +2,7 @@ using DreamJournal.API.Data;
 using DreamJournal.API.DTOs;
 using DreamJournal.API.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace DreamJournal.API.Services;
 
@@ -9,11 +10,13 @@ public class DreamService : IDreamService
 {
     private readonly DreamDbContext _db;
     private readonly IAnthropicService _anthropic;
+    private readonly IMemoryCache _cache;
 
-    public DreamService(DreamDbContext db, IAnthropicService anthropic)
+    public DreamService(DreamDbContext db, IAnthropicService anthropic, IMemoryCache cache)
     {
         _db = db;
         _anthropic = anthropic;
+        _cache = cache;
     }
 
     // Resolve ShortId → Guid (returns null if user not found)
@@ -164,6 +167,27 @@ public class DreamService : IDreamService
         )).ToList();
 
         return new DreamStatsResponse(entries);
+    }
+
+    public async Task<PatternAnalysisResponse> AnalyzePatternsAsync(string userId, int days)
+    {
+        var cutoff = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-days));
+        var dreams = await _db.Dreams
+            .Include(d => d.User)
+            .Where(d => d.User != null && d.User.ShortId == userId && d.DreamDate >= cutoff)
+            .OrderByDescending(d => d.DreamDate)
+            .ToListAsync();
+
+        if (dreams.Count < 3)
+            throw new InvalidOperationException("NOT_ENOUGH_DREAMS");
+
+        var cacheKey = $"patterns:{userId}:{days}:{dreams.Count}";
+        if (_cache.TryGetValue(cacheKey, out PatternAnalysisResponse? cached) && cached is not null)
+            return cached;
+
+        var result = await _anthropic.AnalyzePatternsAsync(dreams);
+        _cache.Set(cacheKey, result, TimeSpan.FromHours(24));
+        return result;
     }
 
     public async Task<List<PublicDreamResponse>> GetPublicDreamsAsync(string? tag = null, string? currentUserId = null)

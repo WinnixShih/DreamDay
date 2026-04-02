@@ -14,6 +14,7 @@ builder.Services.AddDbContext<DreamDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Services
+builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IDreamService, DreamService>();
 builder.Services.AddScoped<IAnthropicService, AnthropicService>();
 builder.Services.AddScoped<ICommunityService, CommunityService>();
