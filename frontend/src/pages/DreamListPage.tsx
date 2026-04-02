@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useDreams } from '../hooks'
 import { DreamCard } from '../components/dream/DreamCard'
+import { EmotionTrendChart } from '../components/dream/EmotionTrendChart'
 import { Spinner } from '../components/ui'
 import { Link } from 'react-router-dom'
 import type { DreamType } from '../types/dream'
@@ -87,6 +88,8 @@ export function DreamListPage() {
       >
         我的夢境
       </h1>
+
+      <EmotionTrendChart />
 
       {/* Filter chips */}
       <div className="flex flex-wrap gap-3 mb-8">

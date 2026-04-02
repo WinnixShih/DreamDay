@@ -112,6 +112,16 @@ public class DreamsController : ControllerBase
         }
     }
 
+    [HttpGet("stats")]
+    [Authorize]
+    public async Task<ActionResult<DreamStatsResponse>> GetStats([FromQuery] int days = 30)
+    {
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+        if (days < 1 || days > 365) days = 30;
+        return Ok(await _dreams.GetStatsAsync(userId, days));
+    }
+
     [HttpGet("public")]
     [AllowAnonymous]
     public async Task<ActionResult<List<PublicDreamResponse>>> GetPublic([FromQuery] string? tag = null)

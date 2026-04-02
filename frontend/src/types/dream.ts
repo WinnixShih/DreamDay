@@ -57,6 +57,16 @@ export interface PublicDream {
   resonanceCount: number
 }
 
+export interface DreamStatsEntry {
+  date: string
+  emotionValue: number
+  emotion: string
+}
+
+export interface DreamStats {
+  entries: DreamStatsEntry[]
+}
+
 export interface CommunityInsights {
   topTags: string[]
   emotionDistribution: Record<string, number>

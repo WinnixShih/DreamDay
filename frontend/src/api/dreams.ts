@@ -1,4 +1,4 @@
-import type { Dream, DreamFormData, PublicDream } from '../types/dream'
+import type { Dream, DreamFormData, PublicDream, DreamStats } from '../types/dream'
 import client from './client'
 
 export const getDreams = async (): Promise<Dream[]> => {
@@ -49,5 +49,10 @@ export const resonateDream = async (id: string): Promise<PublicDream> => {
 
 export const getSimilarDreams = async (id: string): Promise<PublicDream[]> => {
   const { data } = await client.get<PublicDream[]>(`/dreams/${id}/similar`)
+  return data
+}
+
+export const getDreamStats = async (days: number): Promise<DreamStats> => {
+  const { data } = await client.get<DreamStats>('/dreams/stats', { params: { days } })
   return data
 }
