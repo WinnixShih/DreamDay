@@ -102,7 +102,7 @@ export function DreamListPage() {
       <EmotionTrendChart />
 
       {/* View mode tabs */}
-      <div className="flex gap-2 mb-6">
+      <div className="flex gap-2 flex-wrap mb-6">
         <button
           onClick={() => setViewMode('list')}
           className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
@@ -123,6 +123,12 @@ export function DreamListPage() {
         >
           日曆
         </button>
+        <Link
+          to="/my-dreams/patterns"
+          className="px-3 py-1.5 rounded-full text-sm font-medium bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30 transition-all duration-200"
+        >
+          模式分析
+        </Link>
       </div>
 
       {/* Calendar mode */}
