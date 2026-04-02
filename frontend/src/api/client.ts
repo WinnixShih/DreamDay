@@ -30,7 +30,9 @@ api.interceptors.response.use(
   async (error: unknown) => {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
       const config = error.config as RetryConfig | undefined
-      if (config && !config._retry) {
+      // Never retry auth endpoints (refresh/login/register) — avoids infinite loops
+      const isAuthEndpoint = config?.url?.startsWith('/auth/')
+      if (config && !config._retry && !isAuthEndpoint) {
         config._retry = true
         try {
           const res = await api.post<{ token: string }>('/auth/refresh')
@@ -39,7 +41,9 @@ api.interceptors.response.use(
           return api(config)
         } catch {
           accessToken = null
-          window.location.href = '/login'
+          if (!window.location.pathname.startsWith('/login')) {
+            window.location.href = '/login'
+          }
         }
       }
     }

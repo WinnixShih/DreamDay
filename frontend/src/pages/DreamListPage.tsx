@@ -1,10 +1,53 @@
+import { useState, useMemo } from 'react'
 import { useDreams } from '../hooks'
 import { DreamCard } from '../components/dream/DreamCard'
 import { Spinner } from '../components/ui'
 import { Link } from 'react-router-dom'
+import type { DreamType } from '../types/dream'
+import { DREAM_TYPE_LABELS } from '../types/dream'
+
+type TimeRange = 'all' | 'week' | 'month'
+
+const TIME_RANGE_LABELS: Record<TimeRange, string> = {
+  all: '全部',
+  week: '本週',
+  month: '本月',
+}
+
+const DREAM_TYPE_FILTERS: { value: DreamType | 'all'; label: string }[] = [
+  { value: 'all', label: '全部類型' },
+  { value: 'Normal', label: DREAM_TYPE_LABELS.Normal },
+  { value: 'Nightmare', label: DREAM_TYPE_LABELS.Nightmare },
+  { value: 'LucidDream', label: DREAM_TYPE_LABELS.LucidDream },
+]
 
 export function DreamListPage() {
   const { data: dreams, isLoading, error } = useDreams()
+  const [timeRange, setTimeRange] = useState<TimeRange>('all')
+  const [dreamType, setDreamType] = useState<DreamType | 'all'>('all')
+
+  const filteredDreams = useMemo(() => {
+    if (!dreams) return []
+
+    let result = dreams
+
+    if (timeRange !== 'all') {
+      const now = new Date()
+      const cutoff = new Date()
+      if (timeRange === 'week') {
+        cutoff.setDate(now.getDate() - 7)
+      } else {
+        cutoff.setDate(now.getDate() - 30)
+      }
+      result = result.filter((d) => new Date(d.dreamDate) >= cutoff)
+    }
+
+    if (dreamType !== 'all') {
+      result = result.filter((d) => d.dreamType === dreamType)
+    }
+
+    return result
+  }, [dreams, timeRange, dreamType])
 
   if (isLoading) {
     return (
@@ -39,16 +82,61 @@ export function DreamListPage() {
   return (
     <div className="animate-fade-in-up">
       <h1
-        className="text-3xl font-bold mb-8 bg-gradient-to-r from-dream-glow to-dream-accent bg-clip-text text-transparent"
+        className="text-3xl font-bold mb-6 bg-gradient-to-r from-dream-glow to-dream-accent bg-clip-text text-transparent"
         style={{ fontFamily: "'Quicksand', sans-serif" }}
       >
         我的夢境
       </h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {dreams.map((dream) => (
-          <DreamCard key={dream.id} dream={dream} />
-        ))}
+
+      {/* Filter chips */}
+      <div className="flex flex-wrap gap-3 mb-8">
+        <div className="flex gap-2">
+          {(Object.keys(TIME_RANGE_LABELS) as TimeRange[]).map((range) => (
+            <button
+              key={range}
+              onClick={() => setTimeRange(range)}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
+                timeRange === range
+                  ? 'bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text shadow-md shadow-dream-primary/30'
+                  : 'bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30'
+              }`}
+            >
+              {TIME_RANGE_LABELS[range]}
+            </button>
+          ))}
+        </div>
+
+        <div className="w-px bg-dream-border/30 self-stretch hidden sm:block" />
+
+        <div className="flex gap-2 flex-wrap">
+          {DREAM_TYPE_FILTERS.map(({ value, label }) => (
+            <button
+              key={value}
+              onClick={() => setDreamType(value)}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
+                dreamType === value
+                  ? 'bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text shadow-md shadow-dream-primary/30'
+                  : 'bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {filteredDreams.length === 0 ? (
+        <div className="text-center py-16">
+          <p className="text-dream-muted text-lg">沒有符合條件的夢境</p>
+          <p className="text-dream-muted/60 text-sm mt-2">試試調整篩選條件</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredDreams.map((dream) => (
+            <DreamCard key={dream.id} dream={dream} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
