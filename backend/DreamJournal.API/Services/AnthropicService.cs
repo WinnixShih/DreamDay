@@ -1,5 +1,6 @@
 using Anthropic.SDK;
 using Anthropic.SDK.Messaging;
+using DreamJournal.API.DTOs;
 using DreamJournal.API.Models;
 
 namespace DreamJournal.API.Services;
@@ -99,5 +100,76 @@ public class AnthropicService : IAnthropicService
         {
             return [];
         }
+    }
+
+    public async Task<PatternAnalysisResponse> AnalyzePatternsAsync(List<Dream> dreams)
+    {
+        // 彙整夢境內容（每筆截斷到 500 字，避免 token 超限）
+        var dreamSummaries = dreams.Select((d, i) =>
+            $"夢境{i + 1}（{d.DreamDate:yyyy-MM-dd}，{EmotionLabels.GetValueOrDefault(d.Emotion, d.Emotion.ToString())}）：{d.Title}\n{d.Content[..Math.Min(d.Content.Length, 500)]}");
+
+        var dreamText = string.Join("\n\n---\n\n", dreamSummaries);
+
+        var prompt = $"""
+            你是一位夢境模式分析師。以下是用戶最近 {dreams.Count} 個夢境記錄，請分析其中重複出現的主題與模式。
+
+            {dreamText}
+
+            請用 JSON 格式回答，結構如下（只回傳 JSON，不要其他文字）：
+            {{
+              "themes": [
+                {{ "name": "主題名稱", "count": 出現次數, "description": "簡短說明（20字內）" }}
+              ],
+              "emotionTrend": "情緒趨勢的文字描述（50字內）",
+              "insight": "綜合洞察（60字內，語氣溫和且具洞察力）"
+            }}
+
+            themes 最多 5 個，按出現次數由多到少排序。
+            """;
+
+        var client = new AnthropicClient(_apiKey);
+        var parameters = new MessageParameters
+        {
+            Messages = new List<Message> { new Message(RoleType.User, prompt) },
+            MaxTokens = 2000,
+            Model = AnthropicModels.Claude3Haiku,
+        };
+        var response = await client.Messages.GetClaudeMessageAsync(parameters);
+        var json = ((TextContent)response.Content[0]).Text.Trim();
+
+        // 解析 JSON（Claude 可能包 ```json ... ``` 需清理）
+        if (json.StartsWith("```"))
+            json = string.Join('\n', json.Split('\n').Skip(1).SkipLast(1));
+
+        var parsed = System.Text.Json.JsonSerializer.Deserialize<PatternAnalysisJsonResult>(json,
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+        return new PatternAnalysisResponse
+        {
+            Themes = parsed?.Themes?.Select(t => new PatternTheme
+            {
+                Name = t.Name ?? string.Empty,
+                Count = t.Count,
+                Description = t.Description ?? string.Empty
+            }).ToList() ?? [],
+            EmotionTrend = parsed?.EmotionTrend ?? string.Empty,
+            Insight = parsed?.Insight ?? string.Empty,
+            DreamCount = dreams.Count,
+            AnalyzedAt = DateTime.UtcNow
+        };
+    }
+
+    // 內部用於解析 Claude JSON 回應的 POCO
+    private class PatternAnalysisJsonResult
+    {
+        public List<PatternThemeJson>? Themes { get; set; }
+        public string? EmotionTrend { get; set; }
+        public string? Insight { get; set; }
+    }
+    private class PatternThemeJson
+    {
+        public string? Name { get; set; }
+        public int Count { get; set; }
+        public string? Description { get; set; }
     }
 }
