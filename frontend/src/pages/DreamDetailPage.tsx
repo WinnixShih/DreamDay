@@ -6,6 +6,7 @@ import { DreamTypeBadge } from '../components/dream/DreamTypeBadge'
 import { AnalysisPanel } from '../components/dream/AnalysisPanel'
 import { TagList } from '../components/dream/TagList'
 import { SimilarDreams } from '../components/dream/SimilarDreams'
+import { CommentSection } from '../components/dream/CommentSection'
 import { useShareDream } from '../hooks/useShareDream'
 import { useSimilarDreams } from '../hooks/useSimilarDreams'
 
@@ -90,6 +91,8 @@ export function DreamDetailPage() {
       <AnalysisPanel dreamId={dream.id} analysis={dream.analysis} />
 
       {dream.isPublic && <SimilarDreams dreams={similar} />}
+
+      <CommentSection dreamId={dream.id} />
     </div>
   )
 }
