@@ -9,6 +9,7 @@ public class DreamDbContext(DbContextOptions<DreamDbContext> options) : DbContex
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<DreamResonance> DreamResonances => Set<DreamResonance>();
+    public DbSet<Comment> Comments => Set<Comment>();
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
@@ -91,6 +92,17 @@ public class DreamDbContext(DbContextOptions<DreamDbContext> options) : DbContex
             e.Property(x => x.UserId).IsRequired().HasMaxLength(21);
             e.Property(x => x.DreamShortId).IsRequired().HasMaxLength(8);
             e.HasIndex(x => new { x.UserId, x.DreamShortId }).IsUnique();
+            e.Property(x => x.CreatedAt).HasColumnType("timestamp with time zone");
+        });
+
+        builder.Entity<Comment>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.DreamShortId).IsRequired().HasMaxLength(8);
+            e.HasIndex(x => x.DreamShortId);
+            e.Property(x => x.UserId).IsRequired().HasMaxLength(21);
+            e.Property(x => x.UserDisplayName).IsRequired().HasMaxLength(100);
+            e.Property(x => x.Content).IsRequired().HasMaxLength(500);
             e.Property(x => x.CreatedAt).HasColumnType("timestamp with time zone");
         });
     }
