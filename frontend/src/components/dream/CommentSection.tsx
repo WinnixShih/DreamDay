@@ -42,7 +42,7 @@ function CommentItem({
           <span className="text-dream-glow text-sm font-medium truncate">{comment.userDisplayName}</span>
           <span className="text-dream-muted text-xs shrink-0">{formatDate(comment.createdAt)}</span>
         </div>
-        <p className="text-gray-300 text-sm mt-1 break-words">{comment.content}</p>
+        <p className="text-dream-text text-sm mt-1 break-words">{comment.content}</p>
       </div>
       {isOwner && (
         <button
@@ -108,7 +108,7 @@ export function CommentSection({ dreamId }: CommentSectionProps) {
             onChange={(e) => setInput(e.target.value)}
             placeholder="說點什麼..."
             maxLength={500}
-            className="flex-1 bg-white/5 border border-dream-border/40 rounded-lg px-3 py-2 text-sm text-gray-200 placeholder-dream-muted focus:outline-none focus:border-dream-glow/50 transition-colors"
+            className="flex-1 bg-dream-bg border border-dream-border rounded-lg px-3 py-2 text-sm text-dream-text placeholder-dream-muted focus:outline-none focus:border-dream-glow transition-colors"
           />
           <button
             type="submit"
