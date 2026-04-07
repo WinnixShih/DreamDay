@@ -8,7 +8,7 @@ namespace DreamJournal.API.Controllers;
 
 [ApiController]
 [Route("api/dreams/{dreamId}/comments")]
-public class CommentsController(ICommentService comments) : ControllerBase
+public class CommentsController(ICommentService comments, IDreamService dreams) : ControllerBase
 {
     private string? GetCurrentUserId() =>
         User.FindFirstValue("sub")
