@@ -18,6 +18,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IDreamService, DreamService>();
 builder.Services.AddScoped<IAnthropicService, AnthropicService>();
 builder.Services.AddScoped<ICommunityService, CommunityService>();
+builder.Services.AddScoped<ICommentService, CommentService>();
 
 // Auth Services
 builder.Services.AddScoped<IAuthService, AuthService>();
