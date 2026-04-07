@@ -65,19 +65,28 @@ DreamLog/
 
 ### 分支規則
 
-**任何新功能或修正都必須在獨立分支上開發，不得直接 commit 到 main。**
+**任何新功能或修正都必須在獨立分支上開發，不得直接 commit 到 main 或 develop。**
 
-> **對 Claude Code 的強制要求：** 執行任何檔案修改前，必須先確認目前分支。若在 `main` 或 `master`，必須立即 `git checkout -b <branch>` 建立新分支，再進行任何修改。這條規則沒有例外，包含 `.gitignore`、`CLAUDE.md` 等設定檔。
+> **對 Claude Code 的強制要求：** 執行任何檔案修改前，必須先確認目前分支。若在 `main`、`master` 或 `develop`，必須立即 `git checkout -b <branch>` 建立新分支，再進行任何修改。這條規則沒有例外，包含 `.gitignore`、`CLAUDE.md` 等設定檔。
+
+### develop 分支用途
+
+`develop` 是 QA 整合分支，**只接受 feature branch merge 進來，不得直接在上面修改 code**。
+
+- 發現 bug 或需要修正：切到對應的 feature/fix branch 修正，再 merge 回 develop
+- `develop` 的角色是「驗收用的整合環境」，不是開發工作區
+- 若直接在 develop 上改了 code，後續 merge 進其它 branch 時會把 develop 的 commit 歷史帶進去，污染 main 的歷史
 
 分支命名格式：
 - 功能：`feat/{BL-ID}-{slug}`（例：`feat/BL-005-dream-calendar`）
-- 修正：`fix/{slug}`（例：`fix/frontend-ci-lint`）
+- 修正：`fix/{BL-ID}-{slug}`（例：`fix/BL-019-comment-text-color`）
 - Sprint 整體：`feat/sprint{N}-{slug}`（例：`feat/sprint4-calendar-pattern-analysis`）
 
 流程：
-1. 從 main 建立 feature branch：`git checkout -b feat/BL-xxx-slug`
-2. 在 feature branch 上 commit
-3. 開 PR → review → merge 回 main
+1. 從 `main` 建立 feature branch：`git checkout main && git checkout -b feat/BL-xxx-slug`
+2. 在 feature branch 上開發、commit
+3. merge 到 `develop` 驗收：`git checkout develop && git merge --no-ff feat/BL-xxx-slug`
+4. 驗收通過後開 PR → review → merge 回 `main`
 
 ### Commit 分段規範
 
