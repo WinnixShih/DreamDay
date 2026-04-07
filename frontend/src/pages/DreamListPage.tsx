@@ -33,7 +33,12 @@ export function DreamListPage() {
   function handleDateClick(dreamId: string) {
     setViewMode('list')
     setTimeout(() => {
-      document.getElementById('dream-' + dreamId)?.scrollIntoView({ behavior: 'smooth' })
+      const el = document.getElementById('dream-' + dreamId)
+      if (!el) return
+      const navbarHeight = 64
+      const offset = 12
+      const top = el.getBoundingClientRect().top + window.scrollY - navbarHeight - offset
+      window.scrollTo({ top, behavior: 'smooth' })
     }, 100)
   }
 
