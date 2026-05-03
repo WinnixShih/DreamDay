@@ -6,7 +6,7 @@ public interface IDreamService
 {
     // Authenticated operations (require userId = User.ShortId from JWT)
     Task<List<DreamResponse>> GetAllAsync(string userId);
-    Task<DreamResponse?> GetByIdAsync(string id, string userId);
+    Task<DreamResponse?> GetByIdAsync(string id, string? userId);
     Task<DreamResponse> CreateAsync(CreateDreamRequest request, string userId);
     Task<DreamResponse?> UpdateAsync(string id, UpdateDreamRequest request, string userId);
     Task<bool> DeleteAsync(string id, string userId);

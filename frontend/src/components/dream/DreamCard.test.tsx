@@ -17,6 +17,7 @@ const mockDream: Dream = {
   resonanceCount: 0,
   createdAt: '2026-03-30T00:00:00Z',
   updatedAt: '2026-03-30T00:00:00Z',
+  isOwner: true,
 }
 
 function renderWithRouter(ui: React.ReactElement) {

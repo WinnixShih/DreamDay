@@ -40,17 +40,19 @@ export function DreamDetailPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
-        <Link to="/" className="text-dream-glow/60 hover:text-dream-glow text-sm">
-          ← 返回列表
+        <Link to="/explore" className="text-dream-glow/60 hover:text-dream-glow text-sm">
+          ← 返回
         </Link>
-        <div className="flex gap-2">
-          <Link to={`/dreams/${dream.id}/edit`}>
-            <Button variant="secondary">編輯</Button>
-          </Link>
-          <Button variant="danger" onClick={handleDelete} isLoading={isDeleting}>
-            刪除
-          </Button>
-        </div>
+        {dream.isOwner && (
+          <div className="flex gap-2">
+            <Link to={`/dreams/${dream.id}/edit`}>
+              <Button variant="secondary">編輯</Button>
+            </Link>
+            <Button variant="danger" onClick={handleDelete} isLoading={isDeleting}>
+              刪除
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="bg-dream-surface border border-dream-border rounded-xl p-6 space-y-4">
@@ -70,23 +72,25 @@ export function DreamDetailPage() {
         <h3 className="text-gray-400 text-sm font-medium">主題標籤</h3>
         <TagList
           tags={dream.tags}
-          onGenerate={dream.isPublic ? undefined : () => shareMutation.mutate()}
+          onGenerate={dream.isOwner && !dream.isPublic ? () => shareMutation.mutate() : undefined}
           isGenerating={shareMutation.isPending}
         />
       </div>
 
-      {/* 分享 Toggle */}
-      <button
-        onClick={() => shareMutation.mutate()}
-        disabled={shareMutation.isPending}
-        className={`flex items-center gap-2 text-sm px-4 py-2 rounded-lg border transition-colors ${
-          dream.isPublic
-            ? 'border-purple-500 text-purple-400 hover:bg-purple-950'
-            : 'border-gray-600 text-gray-400 hover:border-purple-500 hover:text-purple-400'
-        }`}
-      >
-        {dream.isPublic ? '🌐 已公開分享' : '🔒 私人（點擊分享）'}
-      </button>
+      {/* 分享 Toggle — 僅限擁有者 */}
+      {dream.isOwner && (
+        <button
+          onClick={() => shareMutation.mutate()}
+          disabled={shareMutation.isPending}
+          className={`flex items-center gap-2 text-sm px-4 py-2 rounded-lg border transition-colors ${
+            dream.isPublic
+              ? 'border-purple-500 text-purple-400 hover:bg-purple-950'
+              : 'border-gray-600 text-gray-400 hover:border-purple-500 hover:text-purple-400'
+          }`}
+        >
+          {dream.isPublic ? '🌐 已公開分享' : '🔒 私人（點擊分享）'}
+        </button>
+      )}
 
       <AnalysisPanel dreamId={dream.id} analysis={dream.analysis} />
 
