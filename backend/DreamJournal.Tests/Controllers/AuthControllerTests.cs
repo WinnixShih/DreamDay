@@ -42,11 +42,11 @@ public class AuthWebApplicationFactory : WebApplicationFactory<Program>
             services.AddDbContext<DreamDbContext>(opts =>
                 opts.UseInMemoryDatabase(_dbName));
 
-            // Replace IAnthropicService with mock (not needed for auth but required by DI)
-            services.RemoveAll<IAnthropicService>();
-            services.AddScoped<IAnthropicService>(_ =>
+            // Replace IAiService with mock (not needed for auth but required by DI)
+            services.RemoveAll<IAiService>();
+            services.AddScoped<IAiService>(_ =>
             {
-                var mock = Substitute.For<IAnthropicService>();
+                var mock = Substitute.For<IAiService>();
                 return mock;
             });
         });
