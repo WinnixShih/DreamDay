@@ -32,11 +32,10 @@ public class DreamsController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    [Authorize]
+    [AllowAnonymous]
     public async Task<ActionResult<DreamResponse>> GetById(string id)
     {
         var userId = GetCurrentUserId();
-        if (userId is null) return Unauthorized();
         try
         {
             var dream = await _dreams.GetByIdAsync(id, userId);
