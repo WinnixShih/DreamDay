@@ -2,8 +2,10 @@
   "ConnectionStrings": {
     "DefaultConnection": "Host=localhost;Port=5432;Database=dreamjournal;Username=postgres;Password=postgres"
   },
-  "Anthropic": {
-    "ApiKey": "sk-ant-YOUR_KEY_HERE"
+  "Gemini": {
+    "ApiKey": "YOUR_GEMINI_API_KEY_HERE",
+    "Model": "gemini-2.5-flash",
+    "EmbeddingModel": "text-embedding-004"
   },
   "Jwt": {
     "Secret": "YOUR_JWT_SECRET_HERE_AT_LEAST_32_CHARS_LONG",
