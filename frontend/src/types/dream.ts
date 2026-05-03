@@ -16,6 +16,7 @@ export interface Dream {
   resonanceCount: number
   createdAt: string
   updatedAt: string
+  isOwner: boolean
 }
 
 export const EMOTION_LABELS: Record<DreamEmotion, string> = {

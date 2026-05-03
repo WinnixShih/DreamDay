@@ -33,19 +33,20 @@ public class DreamService : IDreamService
             .Where(d => d.User != null && d.User.ShortId == userId)
             .OrderByDescending(d => d.DreamDate)
             .ToListAsync();
-        return dreams.Select(ToResponse).ToList();
+        return dreams.Select(d => ToResponse(d)).ToList();
     }
 
-    public async Task<DreamResponse?> GetByIdAsync(string id, string userId)
+    public async Task<DreamResponse?> GetByIdAsync(string id, string? userId)
     {
         var dream = await _db.Dreams
             .Include(d => d.User)
             .FirstOrDefaultAsync(d => d.ShortId == id);
         if (dream is null) return null;
-        // Deny access if the dream has no owner or owner doesn't match
-        if (dream.User is null || dream.User.ShortId != userId)
+        var isOwner = userId != null && dream.User?.ShortId == userId;
+        // Private dreams are only accessible by the owner
+        if (!dream.IsPublic && !isOwner)
             throw new UnauthorizedAccessException("NOT_OWNER");
-        return ToResponse(dream);
+        return ToResponse(dream, isOwner);
     }
 
     public async Task<DreamResponse> CreateAsync(CreateDreamRequest request, string userId)
@@ -251,7 +252,7 @@ public class DreamService : IDreamService
             .ToList();
     }
 
-    private static DreamResponse ToResponse(Dream dream) => new()
+    private static DreamResponse ToResponse(Dream dream, bool isOwner = true) => new()
     {
         Id = dream.ShortId,
         Title = dream.Title,
@@ -264,7 +265,8 @@ public class DreamService : IDreamService
         IsPublic = dream.IsPublic,
         ResonanceCount = dream.ResonanceCount,
         CreatedAt = dream.CreatedAt,
-        UpdatedAt = dream.UpdatedAt
+        UpdatedAt = dream.UpdatedAt,
+        IsOwner = isOwner
     };
 
     private static PublicDreamResponse ToPublicResponse(Dream dream, bool hasResonated = false) => new()
