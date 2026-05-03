@@ -9,13 +9,13 @@ namespace DreamJournal.API.Services;
 public class DreamService : IDreamService
 {
     private readonly DreamDbContext _db;
-    private readonly IAnthropicService _anthropic;
+    private readonly IAiService _ai;
     private readonly IMemoryCache _cache;
 
-    public DreamService(DreamDbContext db, IAnthropicService anthropic, IMemoryCache cache)
+    public DreamService(DreamDbContext db, IAiService ai, IMemoryCache cache)
     {
         _db = db;
-        _anthropic = anthropic;
+        _ai = ai;
         _cache = cache;
     }
 
@@ -110,7 +110,7 @@ public class DreamService : IDreamService
         if (dream.User is null || dream.User.ShortId != userId)
             throw new UnauthorizedAccessException("NOT_OWNER");
 
-        dream.Analysis = await _anthropic.AnalyzeDreamAsync(dream);
+        dream.Analysis = await _ai.AnalyzeDreamAsync(dream);
         await _db.SaveChangesAsync();
         return ToResponse(dream);
     }
@@ -128,7 +128,7 @@ public class DreamService : IDreamService
         {
             // 公開：若無 Tags 則自動產生
             if (dream.Tags.Length == 0)
-                dream.Tags = await _anthropic.GenerateTagsAsync(dream.Title, dream.Content);
+                dream.Tags = await _ai.GenerateTagsAsync(dream.Title, dream.Content);
 
             dream.IsPublic = true;
         }
@@ -186,7 +186,7 @@ public class DreamService : IDreamService
         if (_cache.TryGetValue(cacheKey, out PatternAnalysisResponse? cached) && cached is not null)
             return cached;
 
-        var result = await _anthropic.AnalyzePatternsAsync(dreams);
+        var result = await _ai.AnalyzePatternsAsync(dreams);
         _cache.Set(cacheKey, result, TimeSpan.FromHours(24));
         return result;
     }
