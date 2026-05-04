@@ -113,7 +113,7 @@ export function LoginPage() {
           </p>
         </div>
 
-        <p className="text-center text-dream-muted/50 text-xs mt-5">您的夢境，我們守護 ✦</p>
+        <p className="text-center text-dream-muted/80 text-xs mt-5">您的夢境，我們守護 ✦</p>
       </div>
     </div>
   )

@@ -55,7 +55,7 @@ function ResultPanel({ result }: { result: PatternAnalysisResult }) {
       </div>
 
       {/* Footer */}
-      <p className="text-center text-dream-muted/50 text-xs">
+      <p className="text-center text-dream-muted/80 text-xs">
         共分析 {result.dreamCount} 個夢境・{new Date(result.analyzedAt).toLocaleString('zh-TW')}
       </p>
     </div>

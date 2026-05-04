@@ -30,7 +30,7 @@ export function ExplorePage() {
           {activeTag && (
             <button
               onClick={() => setActiveTag(undefined)}
-              className="text-xs text-gray-500 hover:text-gray-300 px-2"
+              className="text-xs text-dream-muted hover:text-dream-glow px-2"
             >
               × 清除篩選
             </button>
@@ -52,7 +52,7 @@ export function ExplorePage() {
           <Spinner />
         </div>
       ) : dreams.length === 0 ? (
-        <p className="text-gray-500 text-center py-12">還沒有公開的夢境</p>
+        <p className="text-dream-muted text-center py-12">還沒有公開的夢境</p>
       ) : (
         <div className="space-y-4">
           {dreams.map((dream) => (
