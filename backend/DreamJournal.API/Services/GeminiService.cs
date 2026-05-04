@@ -43,8 +43,10 @@ public class GeminiService : IAiService
 
     public GeminiService(IConfiguration config, IHttpClientFactory httpClientFactory)
     {
-        _apiKey = config["Gemini:ApiKey"]
-            ?? throw new InvalidOperationException("Gemini:ApiKey is not configured.");
+        var apiKey = config["Gemini:ApiKey"];
+        if (string.IsNullOrWhiteSpace(apiKey))
+            throw new InvalidOperationException("Gemini:ApiKey is not configured.");
+        _apiKey = apiKey;
         _model = config["Gemini:Model"] ?? "gemini-2.5-flash";
         _http = httpClientFactory.CreateClient(nameof(GeminiService));
     }
@@ -72,7 +74,7 @@ public class GeminiService : IAiService
             請用繁體中文回答，語氣溫和且具有洞察力。
             """;
 
-        return await GenerateTextAsync(prompt, maxOutputTokens: 1500);
+        return await GenerateTextAsync(prompt, maxOutputTokens: 4000, thinkingBudget: 0);
     }
 
     public async Task<string[]> GenerateTagsAsync(string title, string content)
@@ -85,7 +87,7 @@ public class GeminiService : IAiService
 
         try
         {
-            var raw = await GenerateTextAsync(prompt, maxOutputTokens: 100);
+            var raw = await GenerateTextAsync(prompt, maxOutputTokens: 100, thinkingBudget: 0);
 
             return raw
                 .Split(new[] { '，', ',' }, StringSplitOptions.RemoveEmptyEntries)
@@ -125,7 +127,7 @@ public class GeminiService : IAiService
             themes 最多 5 個，按出現次數由多到少排序。
             """;
 
-        var json = (await GenerateTextAsync(prompt, maxOutputTokens: 2000)).Trim();
+        var json = (await GenerateTextAsync(prompt, maxOutputTokens: 4000, thinkingBudget: 0)).Trim();
 
         // 解析 JSON（Gemini 也可能包 ```json ... ``` 需清理）
         if (json.StartsWith("```"))
@@ -150,8 +152,9 @@ public class GeminiService : IAiService
 
     /// <summary>
     /// 呼叫 <c>generateContent</c> 並回傳第一個 candidate 的純文字。
+    /// thinkingBudget 傳 0 可關閉 Gemini 2.5 系列預設啟用的 thinking，避免 token 預算被推理吃掉導致回答被截斷。
     /// </summary>
-    private async Task<string> GenerateTextAsync(string prompt, int maxOutputTokens)
+    private async Task<string> GenerateTextAsync(string prompt, int maxOutputTokens, int? thinkingBudget = null)
     {
         var url = $"{ApiBase}/models/{_model}:generateContent?key={_apiKey}";
 
@@ -163,7 +166,10 @@ public class GeminiService : IAiService
             },
             GenerationConfig = new GeminiGenerationConfig
             {
-                MaxOutputTokens = maxOutputTokens
+                MaxOutputTokens = maxOutputTokens,
+                ThinkingConfig = thinkingBudget.HasValue
+                    ? new GeminiThinkingConfig { ThinkingBudget = thinkingBudget.Value }
+                    : null
             }
         };
 
@@ -207,6 +213,15 @@ public class GeminiService : IAiService
     {
         [JsonPropertyName("maxOutputTokens")]
         public int MaxOutputTokens { get; set; }
+
+        [JsonPropertyName("thinkingConfig")]
+        public GeminiThinkingConfig? ThinkingConfig { get; set; }
+    }
+
+    private class GeminiThinkingConfig
+    {
+        [JsonPropertyName("thinkingBudget")]
+        public int ThinkingBudget { get; set; }
     }
 
     private class GeminiGenerateResponse
