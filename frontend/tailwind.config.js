@@ -5,15 +5,16 @@ export default {
     extend: {
       colors: {
         dream: {
-          bg:        '#f0f9fc',
-          surface:   '#ffffff',
-          border:    '#c0e9f0',
-          primary:   '#e0ffff',
-          accent:    '#d4a5f5',
-          secondary: '#f8a8d8',
-          glow:      '#0088aa',
-          text:      '#1a4d5e',
-          muted:     '#5a8a97',
+          bg:          '#f0f9fc',
+          surface:     '#ffffff',
+          border:      '#c0e9f0',
+          primary:     '#e0ffff',
+          accent:      '#d4a5f5',
+          secondary:   '#f8a8d8',
+          glow:        '#006d87',
+          text:        '#1a4d5e',
+          'text-soft': '#2a4858',
+          muted:       '#3f6b78',
         },
       },
       keyframes: {
