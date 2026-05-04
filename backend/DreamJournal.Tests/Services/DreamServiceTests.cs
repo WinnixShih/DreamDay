@@ -21,8 +21,10 @@ public class DreamServiceTests
 
     private static DreamService CreateService(DreamDbContext db)
     {
-        var anthropic = Substitute.For<IAnthropicService>();
-        return new DreamService(db, anthropic);
+        var ai = Substitute.For<IAiService>();
+        var cache = new Microsoft.Extensions.Caching.Memory.MemoryCache(
+            new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions());
+        return new DreamService(db, ai, cache);
     }
 
     /// <summary>Add a test user and return the User entity.</summary>

@@ -3,7 +3,7 @@ using DreamJournal.API.Models;
 
 namespace DreamJournal.API.Services;
 
-public interface IAnthropicService
+public interface IAiService
 {
     Task<string> AnalyzeDreamAsync(Dream dream);
     Task<string[]> GenerateTagsAsync(string title, string content);

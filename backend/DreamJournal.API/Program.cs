@@ -15,8 +15,9 @@ builder.Services.AddDbContext<DreamDbContext>(options =>
 
 // Services
 builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient();
 builder.Services.AddScoped<IDreamService, DreamService>();
-builder.Services.AddScoped<IAnthropicService, AnthropicService>();
+builder.Services.AddScoped<IAiService, GeminiService>();
 builder.Services.AddScoped<ICommunityService, CommunityService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
 

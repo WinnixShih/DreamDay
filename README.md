@@ -1,12 +1,12 @@
 # DreamLog
 
-夢境記錄與 AI 分析應用程式。記錄每天的夢境，一鍵呼叫 Claude AI 進行深度心理分析。
+夢境記錄與 AI 分析應用程式。記錄每天的夢境，一鍵呼叫 Google Gemini AI 進行深度心理分析。
 
 ## 功能
 
 - 新增、編輯、刪除夢境記錄（標題、內容、日期、情緒、類型）
 - 卡片式列表瀏覽所有夢境
-- 一鍵 AI 分析（Claude Sonnet，繁體中文心理解析）
+- 一鍵 AI 分析（Google Gemini，繁體中文心理解析）
 
 ## 技術棧
 
@@ -14,7 +14,7 @@
 |------|------|
 | 後端 | ASP.NET Core 9 Web API |
 | ORM | Entity Framework Core 9 + PostgreSQL |
-| AI | Anthropic Claude Sonnet API |
+| AI | Google Gemini API（gemini-2.5-flash） |
 | 前端 | React 19 + TypeScript + Vite |
 | 樣式 | Tailwind CSS v3（深紫 dark 主題） |
 | 狀態 | TanStack Query v5 |
@@ -35,7 +35,7 @@
 ```bash
 cp backend/DreamJournal.API/appsettings.Development.json.example \
    backend/DreamJournal.API/appsettings.Development.json
-# 填入 PostgreSQL 連線字串與 Anthropic API Key
+# 填入 PostgreSQL 連線字串與 Gemini API Key
 ```
 
 ### 2. 啟動資料庫
