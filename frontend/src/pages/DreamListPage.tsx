@@ -84,7 +84,7 @@ export function DreamListPage() {
       <div className="text-center py-24">
         <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-dream-primary to-dream-accent opacity-30 blur-2xl" />
         <p className="text-dream-muted text-lg mb-2 font-medium">還沒有任何夢境記錄</p>
-        <p className="text-dream-muted/60 text-sm mb-6">每一個夢都值得被記住</p>
+        <p className="text-dream-muted text-sm mb-6">每一個夢都值得被記住</p>
         <Link
           to="/dreams/new"
           className="inline-block px-6 py-2.5 bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text font-semibold rounded-xl hover:shadow-lg hover:shadow-dream-primary/40 hover:scale-105 transition-all duration-200"
@@ -184,7 +184,7 @@ export function DreamListPage() {
           {filteredDreams.length === 0 ? (
             <div className="text-center py-16">
               <p className="text-dream-muted text-lg">沒有符合條件的夢境</p>
-              <p className="text-dream-muted/60 text-sm mt-2">試試調整篩選條件</p>
+              <p className="text-dream-muted text-sm mt-2">試試調整篩選條件</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

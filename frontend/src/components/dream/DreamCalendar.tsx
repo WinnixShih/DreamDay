@@ -78,7 +78,7 @@ export function DreamCalendar({ dreams, onDateClick }: DreamCalendarProps) {
         {WEEKDAY_LABELS.map((label) => (
           <div
             key={label}
-            className="text-center text-xs text-dream-muted/60 font-medium py-1"
+            className="text-center text-xs text-dream-muted font-medium py-1"
           >
             {label}
           </div>
@@ -119,7 +119,7 @@ export function DreamCalendar({ dreams, onDateClick }: DreamCalendarProps) {
                     ? 'bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text'
                     : hasDreams
                       ? 'text-dream-glow'
-                      : 'text-dream-muted/50'
+                      : 'text-dream-muted/70'
                 }`}
               >
                 {day.getDate()}
@@ -134,7 +134,7 @@ export function DreamCalendar({ dreams, onDateClick }: DreamCalendarProps) {
                     />
                   ))}
                   {dayDreams.length > 3 && (
-                    <span className="text-dream-muted/60 text-[9px] leading-none mt-0.5">
+                    <span className="text-dream-muted text-[9px] leading-none mt-0.5">
                       +{dayDreams.length - 3}
                     </span>
                   )}
