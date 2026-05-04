@@ -63,7 +63,7 @@ export function EmotionTrendChart() {
       ) : !hasEnoughData ? (
         <div className="text-center py-8">
           <p className="text-dream-muted text-sm">記錄更多夢境以查看趨勢</p>
-          <p className="text-dream-muted/60 text-xs mt-1">至少需要 3 筆記錄</p>
+          <p className="text-dream-muted text-xs mt-1">至少需要 3 筆記錄</p>
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={180}>
