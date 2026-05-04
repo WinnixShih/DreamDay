@@ -26,7 +26,7 @@ export function PublicDreamCard({ dream, onResonate, isResonating, onTagClick }:
 
       <Link to={`/dreams/${dream.id}`} className="block group">
         <h3 className="text-dream-glow font-semibold text-lg group-hover:underline">{dream.title}</h3>
-        <p className="text-dream-text/70 text-sm line-clamp-3 mt-1">{dream.content}</p>
+        <p className="text-dream-text-soft text-sm line-clamp-3 mt-1">{dream.content}</p>
       </Link>
 
       <div className="flex items-center justify-between pt-1">
