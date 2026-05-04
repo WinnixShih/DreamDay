@@ -10,15 +10,17 @@ public class DreamServiceAnalyzeTests
 {
     private const string TestUserShortId = "testUsr1";
 
-    private static (DreamDbContext db, IAnthropicService anthropic, DreamService service) CreateSetup()
+    private static (DreamDbContext db, IAiService ai, DreamService service) CreateSetup()
     {
         var options = new DbContextOptionsBuilder<DreamDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
         var db = new DreamDbContext(options);
-        var anthropic = Substitute.For<IAnthropicService>();
-        var service = new DreamService(db, anthropic);
-        return (db, anthropic, service);
+        var ai = Substitute.For<IAiService>();
+        var cache = new Microsoft.Extensions.Caching.Memory.MemoryCache(
+            new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions());
+        var service = new DreamService(db, ai, cache);
+        return (db, ai, service);
     }
 
     private static async Task<User> SeedUserAsync(DreamDbContext db)
@@ -35,10 +37,10 @@ public class DreamServiceAnalyzeTests
     }
 
     [Fact]
-    public async Task AnalyzeAsync_ExistingDream_CallsAnthropicAndSavesResult()
+    public async Task AnalyzeAsync_ExistingDream_CallsAiServiceAndSavesResult()
     {
         // Arrange
-        var (db, anthropic, service) = CreateSetup();
+        var (db, ai, service) = CreateSetup();
         var user = await SeedUserAsync(db);
         var dream = new Dream
         {
@@ -53,7 +55,7 @@ public class DreamServiceAnalyzeTests
         await db.SaveChangesAsync();
 
         var expectedAnalysis = "This dream represents freedom and transcendence.";
-        anthropic.AnalyzeDreamAsync(Arg.Any<Dream>()).Returns(expectedAnalysis);
+        ai.AnalyzeDreamAsync(Arg.Any<Dream>()).Returns(expectedAnalysis);
 
         // Act
         var result = await service.AnalyzeAsync(dream.ShortId, TestUserShortId);
@@ -62,8 +64,8 @@ public class DreamServiceAnalyzeTests
         Assert.NotNull(result);
         Assert.Equal(expectedAnalysis, result.Analysis);
 
-        // Verify IAnthropicService was called exactly once
-        await anthropic.Received(1).AnalyzeDreamAsync(Arg.Any<Dream>());
+        // Verify IAiService was called exactly once
+        await ai.Received(1).AnalyzeDreamAsync(Arg.Any<Dream>());
 
         // Verify analysis was persisted to DB
         var persisted = await db.Dreams.FirstOrDefaultAsync(d => d.ShortId == dream.ShortId);
@@ -71,24 +73,24 @@ public class DreamServiceAnalyzeTests
     }
 
     [Fact]
-    public async Task AnalyzeAsync_NonExistingDream_ReturnsNullAndDoesNotCallAnthropic()
+    public async Task AnalyzeAsync_NonExistingDream_ReturnsNullAndDoesNotCallAiService()
     {
         // Arrange
-        var (db, anthropic, service) = CreateSetup();
+        var (db, ai, service) = CreateSetup();
 
         // Act
         var result = await service.AnalyzeAsync("nonexistentid", TestUserShortId);
 
         // Assert
         Assert.Null(result);
-        await anthropic.DidNotReceive().AnalyzeDreamAsync(Arg.Any<Dream>());
+        await ai.DidNotReceive().AnalyzeDreamAsync(Arg.Any<Dream>());
     }
 
     [Fact]
     public async Task ShareDreamAsync_NewPublicDream_GeneratesTagsAndSetsIsPublicTrue()
     {
         // Arrange
-        var (db, anthropic, service) = CreateSetup();
+        var (db, ai, service) = CreateSetup();
         var user = await SeedUserAsync(db);
         var dream = new Dream
         {
@@ -104,7 +106,7 @@ public class DreamServiceAnalyzeTests
         await db.SaveChangesAsync();
 
         var generatedTags = new[] { "ocean", "water", "peaceful" };
-        anthropic.GenerateTagsAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(generatedTags);
+        ai.GenerateTagsAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(generatedTags);
 
         // Act
         var result = await service.ShareDreamAsync(dream.ShortId, TestUserShortId);
@@ -114,14 +116,14 @@ public class DreamServiceAnalyzeTests
         Assert.True(result.IsPublic);
         Assert.Equal(generatedTags, result.Tags);
 
-        await anthropic.Received(1).GenerateTagsAsync(dream.Title, dream.Content);
+        await ai.Received(1).GenerateTagsAsync(dream.Title, dream.Content);
     }
 
     [Fact]
     public async Task ShareDreamAsync_AlreadyPublicDream_TogglesIsPublicToFalse()
     {
         // Arrange
-        var (db, anthropic, service) = CreateSetup();
+        var (db, ai, service) = CreateSetup();
         var user = await SeedUserAsync(db);
         var dream = new Dream
         {
@@ -148,6 +150,6 @@ public class DreamServiceAnalyzeTests
         Assert.Equal(new[] { "existing", "tags" }, result.Tags);
 
         // GenerateTags should NOT have been called
-        await anthropic.DidNotReceive().GenerateTagsAsync(Arg.Any<string>(), Arg.Any<string>());
+        await ai.DidNotReceive().GenerateTagsAsync(Arg.Any<string>(), Arg.Any<string>());
     }
 }
