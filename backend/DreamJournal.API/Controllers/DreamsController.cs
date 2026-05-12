@@ -164,6 +164,17 @@ public class DreamsController : ControllerBase
         }
     }
 
+    [HttpDelete("{id}/resonate")]
+    [Authorize]
+    public async Task<ActionResult<PublicDreamResponse>> Unresonate(string id)
+    {
+        var userId = GetCurrentUserId();
+        if (userId is null) return Unauthorized();
+
+        var result = await _dreams.UnresonateDreamAsync(id, userId);
+        return result is null ? NotFound() : Ok(result);
+    }
+
     [HttpGet("{id}/similar")]
     [AllowAnonymous]
     public async Task<ActionResult<List<PublicDreamResponse>>> GetSimilar(string id)
