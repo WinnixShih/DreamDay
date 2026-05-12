@@ -5,6 +5,7 @@ import { TagBadge } from '../components/dream/TagBadge'
 import { Spinner } from '../components/ui/Spinner'
 import { usePublicDreams } from '../hooks/usePublicDreams'
 import { useResonate } from '../hooks/useResonate'
+import { useUnresonate } from '../hooks/useUnresonate'
 import { useCommunityInsights } from '../hooks/useCommunityInsights'
 
 export function ExplorePage() {
@@ -13,6 +14,7 @@ export function ExplorePage() {
   const { data: insights } = useCommunityInsights()
   const { data: dreams = [], isLoading } = usePublicDreams(activeTag)
   const resonateMutation = useResonate(activeTag)
+  const unresonateMutation = useUnresonate(activeTag)
 
   const handleTagClick = (tag: string) => {
     setActiveTag((prev) => (prev === tag ? undefined : tag))
@@ -61,6 +63,8 @@ export function ExplorePage() {
               dream={dream}
               onResonate={(id) => resonateMutation.mutate(id)}
               isResonating={resonateMutation.isPending}
+              onUnresonate={(id) => unresonateMutation.mutate(id)}
+              isUnresonating={unresonateMutation.isPending}
               onTagClick={handleTagClick}
             />
           ))}
