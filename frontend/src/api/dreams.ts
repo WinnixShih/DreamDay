@@ -47,6 +47,9 @@ export const resonateDream = async (id: string): Promise<PublicDream> => {
   return data
 }
 
+export const unresonateDream = (id: string): Promise<PublicDream> =>
+  client.delete<PublicDream>(`/dreams/${id}/resonate`).then(r => r.data)
+
 export const getSimilarDreams = async (id: string): Promise<PublicDream[]> => {
   const { data } = await client.get<PublicDream[]>(`/dreams/${id}/similar`)
   return data
