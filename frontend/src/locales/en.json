@@ -1,6 +1,109 @@
 {
-  "nav": {},
-  "common": {},
-  "form": {},
+  "nav": {
+    "explore": "Explore",
+    "myDreams": "My Dreams",
+    "newDream": "New Dream",
+    "logout": "Logout",
+    "login": "Login"
+  },
+  "common": {
+    "back": "← Back",
+    "edit": "Edit",
+    "delete": "Delete",
+    "loadError": "Failed to load, please try again"
+  },
+  "form": {
+    "title": "Title",
+    "titlePlaceholder": "Tonight's dream...",
+    "content": "Content",
+    "contentPlaceholder": "Describe your dream...",
+    "dreamDate": "Dream Date",
+    "emotion": "Emotion",
+    "dreamType": "Dream Type",
+    "save": "Save",
+    "password": "Password",
+    "passwordPlaceholder": "At least 8 characters",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Enter password again"
+  },
+  "dreamList": {
+    "title": "My Dreams",
+    "viewList": "List",
+    "viewCalendar": "Calendar",
+    "patternAnalysis": "Pattern Analysis",
+    "filterAll": "All",
+    "filterWeek": "This Week",
+    "filterMonth": "This Month",
+    "filterAllTypes": "All Types",
+    "emptyTitle": "No dream records yet",
+    "emptySubtitle": "Every dream is worth remembering",
+    "recordFirst": "Record your first dream",
+    "noMatch": "No dreams match the filter",
+    "noMatchHint": "Try adjusting the filter conditions"
+  },
+  "createDream": {
+    "title": "New Dream"
+  },
+  "editDream": {
+    "title": "Edit Dream"
+  },
+  "login": {
+    "title": "Welcome Back",
+    "subtitle": "Sign in to your DreamLog account",
+    "submit": "Login",
+    "noAccount": "Don't have an account?",
+    "register": "Sign up"
+  },
+  "register": {
+    "title": "Create Account",
+    "subtitle": "Start your dream journey",
+    "submit": "Start My Dream Journey",
+    "hasAccount": "Already have an account?",
+    "login": "Sign in"
+  },
+  "dreamDetail": {
+    "tags": "Tags",
+    "shared": "🌐 Publicly Shared",
+    "private": "🔒 Private (click to share)",
+    "notFound": "Dream not found",
+    "deleteConfirm": "Are you sure you want to delete this dream?"
+  },
+  "analysis": {
+    "title": "AI Analysis",
+    "noAnalysis": "No AI analysis yet",
+    "analyze": "Analyze",
+    "analyzing": "Analyzing..."
+  },
+  "comment": {
+    "title": "Comments ({{count}})",
+    "empty": "No comments yet. Be the first to comment!",
+    "placeholder": "Say something...",
+    "submit": "Submit",
+    "submitting": "Submitting...",
+    "loginLink": "Log in",
+    "loginHint": "to leave a comment"
+  },
+  "explore": {
+    "title": "Explore Dreams",
+    "clearFilter": "× Clear Filter",
+    "empty": "No public dreams yet"
+  },
+  "patternAnalysis": {
+    "title": "Dream Pattern Analysis",
+    "hint": "Choose a time range for AI to summarize your dream patterns and emotion trends",
+    "days7": "Last 7 Days",
+    "days30": "Last 30 Days",
+    "days90": "Last 90 Days",
+    "start": "Start Analysis",
+    "loading": "Analyzing your dream patterns...",
+    "themes": "Recurring Themes",
+    "noThemes": "No significant themes detected",
+    "emotionTrend": "Emotion Trend",
+    "insight": "Overall Insight",
+    "insufficientTitle": "Not enough dream records",
+    "insufficientBody": "Please record at least 3 dreams before analyzing.\nKeep recording your dreams to let AI discover more patterns.",
+    "error": "Analysis failed, please try again",
+    "footer": "Analyzed {{count}} dreams · {{date}}"
+  },
   "error": {}
 }
