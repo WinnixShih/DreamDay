@@ -1,10 +1,12 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../ui'
 import { useAuth } from '../../context/useAuth'
 
 export function Navbar() {
   const { isAuthenticated, user, logout } = useAuth()
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   const handleLogout = async () => {
     await logout()
@@ -30,7 +32,7 @@ export function Navbar() {
               : 'text-dream-muted hover:text-dream-glow transition-colors font-medium px-4 py-2'
           }
         >
-          探索
+          {t('nav.explore')}
         </NavLink>
 
         {isAuthenticated ? (
@@ -44,7 +46,7 @@ export function Navbar() {
                   : 'text-dream-muted hover:text-dream-glow transition-colors font-medium px-4 py-2'
               }
             >
-              我的夢境
+              {t('nav.myDreams')}
             </NavLink>
             <NavLink
               to="/dreams/new"
@@ -54,16 +56,16 @@ export function Navbar() {
                   : 'text-dream-muted hover:text-dream-glow transition-colors font-medium px-4 py-2'
               }
             >
-              記錄夢境
+              {t('nav.newDream')}
             </NavLink>
             <span className="text-dream-muted text-sm hidden sm:block">{user?.email}</span>
             <Button variant="secondary" onClick={() => { void handleLogout() }}>
-              登出
+              {t('nav.logout')}
             </Button>
           </>
         ) : (
           <Link to="/login">
-            <Button variant="secondary">登入</Button>
+            <Button variant="secondary">{t('nav.login')}</Button>
           </Link>
         )}
       </div>
