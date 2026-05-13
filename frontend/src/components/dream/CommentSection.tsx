@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/useAuth'
 import { useComments, useCreateComment, useDeleteComment } from '../../hooks/useComments'
 import type { Comment } from '../../types/comment'
@@ -29,6 +30,7 @@ function CommentItem({
   onDelete: (id: string) => void
   isDeleting: boolean
 }) {
+  const { t } = useTranslation()
   const initial = comment.userDisplayName.charAt(0).toUpperCase()
   const isOwner = currentUserId === comment.userId
 
@@ -50,7 +52,7 @@ function CommentItem({
           disabled={isDeleting}
           className="text-dream-muted hover:text-red-400 text-xs shrink-0 self-start pt-1 transition-colors"
         >
-          刪除
+          {t('common.delete')}
         </button>
       )}
     </div>
@@ -58,6 +60,7 @@ function CommentItem({
 }
 
 export function CommentSection({ dreamId }: CommentSectionProps) {
+  const { t } = useTranslation()
   const { user, isAuthenticated } = useAuth()
   const { data: comments = [], isLoading } = useComments(dreamId)
   const createMutation = useCreateComment(dreamId)
@@ -76,7 +79,7 @@ export function CommentSection({ dreamId }: CommentSectionProps) {
   return (
     <div className="bg-dream-surface border border-dream-border rounded-xl p-5 space-y-4">
       <h3 className="text-dream-glow font-semibold">
-        評論（{comments.length}）
+        {t('comment.title', { count: comments.length })}
       </h3>
 
       {isLoading ? (
@@ -85,7 +88,7 @@ export function CommentSection({ dreamId }: CommentSectionProps) {
         </div>
       ) : comments.length === 0 ? (
         <p className="text-dream-muted text-sm text-center py-4">
-          還沒有評論，成為第一個留言的人吧！
+          {t('comment.empty')}
         </p>
       ) : (
         <div>
@@ -106,7 +109,7 @@ export function CommentSection({ dreamId }: CommentSectionProps) {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="說點什麼..."
+            placeholder={t('comment.placeholder')}
             maxLength={500}
             className="flex-1 bg-dream-bg border border-dream-border rounded-lg px-3 py-2 text-sm text-dream-text placeholder-dream-muted focus:outline-none focus:border-dream-glow transition-colors"
           />
@@ -115,12 +118,12 @@ export function CommentSection({ dreamId }: CommentSectionProps) {
             disabled={!input.trim() || createMutation.isPending}
             className="px-4 py-2 rounded-lg bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text text-sm font-medium disabled:opacity-40 hover:shadow-md hover:shadow-dream-primary/30 transition-all"
           >
-            {createMutation.isPending ? '送出中...' : '送出'}
+            {createMutation.isPending ? t('comment.submitting') : t('comment.submit')}
           </button>
         </form>
       ) : (
         <p className="text-dream-muted text-sm text-center">
-          <a href="/login" className="text-dream-glow hover:underline">登入後</a>即可留言
+          <a href="/login" className="text-dream-glow hover:underline">{t('comment.loginLink')}</a>{t('comment.loginHint')}
         </p>
       )}
     </div>

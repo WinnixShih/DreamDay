@@ -1,4 +1,5 @@
 import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useDream, useDeleteDream } from '../hooks'
 import { Spinner, Button } from '../components/ui'
 import { EmotionBadge } from '../components/dream/EmotionBadge'
@@ -13,6 +14,7 @@ import { useSimilarDreams } from '../hooks/useSimilarDreams'
 export function DreamDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const { data: dream, isLoading, error } = useDream(id!)
   const { mutate: deleteDream, isPending: isDeleting } = useDeleteDream()
   const shareMutation = useShareDream(id!)
@@ -27,11 +29,11 @@ export function DreamDetailPage() {
   }
 
   if (error || !dream) {
-    return <div className="text-red-400 text-center py-20">找不到該夢境</div>
+    return <div className="text-red-400 text-center py-20">{t('dreamDetail.notFound')}</div>
   }
 
   const handleDelete = () => {
-    if (!window.confirm('確定要刪除這個夢境嗎？')) return
+    if (!window.confirm(t('dreamDetail.deleteConfirm'))) return
     deleteDream(dream.id, {
       onSuccess: () => navigate('/'),
     })
@@ -41,15 +43,15 @@ export function DreamDetailPage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <Link to="/explore" className="text-dream-glow hover:text-dream-text text-sm">
-          ← 返回
+          {t('common.back')}
         </Link>
         {dream.isOwner && (
           <div className="flex gap-2">
             <Link to={`/dreams/${dream.id}/edit`}>
-              <Button variant="secondary">編輯</Button>
+              <Button variant="secondary">{t('common.edit')}</Button>
             </Link>
             <Button variant="danger" onClick={handleDelete} isLoading={isDeleting}>
-              刪除
+              {t('common.delete')}
             </Button>
           </div>
         )}
@@ -69,7 +71,7 @@ export function DreamDetailPage() {
 
       {/* Tags 區塊 */}
       <div className="space-y-2">
-        <h3 className="text-dream-text-soft text-sm font-medium">主題標籤</h3>
+        <h3 className="text-dream-text-soft text-sm font-medium">{t('dreamDetail.tags')}</h3>
         <TagList
           tags={dream.tags}
           onGenerate={dream.isOwner && !dream.isPublic ? () => shareMutation.mutate() : undefined}
@@ -88,7 +90,7 @@ export function DreamDetailPage() {
               : 'border-dream-border text-dream-text-soft hover:border-dream-accent hover:text-dream-glow'
           }`}
         >
-          {dream.isPublic ? '🌐 已公開分享' : '🔒 私人（點擊分享）'}
+          {dream.isPublic ? t('dreamDetail.shared') : t('dreamDetail.private')}
         </button>
       )}
 
