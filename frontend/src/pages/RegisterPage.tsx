@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/useAuth'
 import { registerSchema } from '../types/auth'
 import { Input } from '../components/ui/Input'
@@ -9,6 +10,7 @@ import { Button } from '../components/ui/Button'
 export function RegisterPage() {
   const { register } = useAuth()
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
