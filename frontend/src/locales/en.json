@@ -105,5 +105,16 @@
     "error": "Analysis failed, please try again",
     "footer": "Analyzed {{count}} dreams · {{date}}"
   },
-  "error": {}
+  "error": {
+    "EMAIL_EXISTS": "This email is already registered",
+    "PASSWORD_TOO_SHORT": "Password must be at least 8 characters",
+    "INVALID_CREDENTIALS": "Invalid email or password",
+    "NO_REFRESH_TOKEN": "Session expired, please log in again",
+    "INVALID_REFRESH_TOKEN": "Session expired, please log in again",
+    "ALREADY_RESONATED": "You have already resonated with this dream",
+    "NOT_ENOUGH_DREAMS": "Not enough dreams recorded. Please record at least 3 dreams before analyzing",
+    "UNKNOWN": "An unknown error occurred, please try again later",
+    "LOGIN_FAILED": "Login failed, please try again",
+    "REGISTER_FAILED": "Registration failed, please try again"
+  }
 }
