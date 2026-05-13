@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/useAuth'
 import { loginSchema } from '../types/auth'
 import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
+import { getApiErrorCode } from '../utils/apiError'
 
 export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -37,12 +39,8 @@ export function LoginPage() {
       await login(email, password)
       navigate('/', { replace: true })
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        const msg = (err.response?.data as { message?: string })?.message
-        setServerError(msg ?? '登入失敗，請稍後再試')
-      } else {
-        setServerError('登入失敗，請稍後再試')
-      }
+      const code = getApiErrorCode(err)
+      setServerError(t(`error.${code}`))
     } finally {
       setIsLoading(false)
     }
@@ -64,9 +62,9 @@ export function LoginPage() {
               className="text-3xl font-bold bg-gradient-to-r from-dream-glow to-dream-accent bg-clip-text text-transparent mb-1"
               style={{ fontFamily: "'Quicksand', sans-serif" }}
             >
-              歡迎回來
+              {t('login.title')}
             </h1>
-            <p className="text-dream-muted text-sm">登入您的 DreamLog 帳號</p>
+            <p className="text-dream-muted text-sm">{t('login.subtitle')}</p>
           </div>
 
           {serverError && (
@@ -86,16 +84,16 @@ export function LoginPage() {
               autoComplete="email"
             />
             <Input
-              label="密碼"
+              label={t('form.password')}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               error={errors.password}
-              placeholder="至少 8 個字元"
+              placeholder={t('form.passwordPlaceholder')}
               autoComplete="current-password"
             />
             <Button type="submit" variant="primary" isLoading={isLoading} className="w-full justify-center mt-2">
-              登入
+              {t('login.submit')}
             </Button>
           </form>
 
@@ -106,9 +104,9 @@ export function LoginPage() {
           </div>
 
           <p className="text-center text-sm text-dream-muted">
-            還沒有帳號？{' '}
+            {t('login.noAccount')}{' '}
             <Link to="/register" className="font-semibold text-dream-glow hover:text-dream-accent transition-colors">
-              立即註冊
+              {t('login.register')}
             </Link>
           </p>
         </div>
