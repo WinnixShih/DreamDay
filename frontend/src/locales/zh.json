@@ -1,6 +1,109 @@
 {
-  "nav": {},
-  "common": {},
-  "form": {},
+  "nav": {
+    "explore": "探索",
+    "myDreams": "我的夢境",
+    "newDream": "記錄夢境",
+    "logout": "登出",
+    "login": "登入"
+  },
+  "common": {
+    "back": "← 返回",
+    "edit": "編輯",
+    "delete": "刪除",
+    "loadError": "載入失敗，請稍後再試"
+  },
+  "form": {
+    "title": "標題",
+    "titlePlaceholder": "今晚的夢境...",
+    "content": "內容",
+    "contentPlaceholder": "描述你的夢境...",
+    "dreamDate": "夢境日期",
+    "emotion": "情緒",
+    "dreamType": "夢境類型",
+    "save": "儲存",
+    "password": "密碼",
+    "passwordPlaceholder": "至少 8 個字元",
+    "confirmPassword": "確認密碼",
+    "confirmPasswordPlaceholder": "再次輸入密碼"
+  },
+  "dreamList": {
+    "title": "我的夢境",
+    "viewList": "列表",
+    "viewCalendar": "日曆",
+    "patternAnalysis": "模式分析",
+    "filterAll": "全部",
+    "filterWeek": "本週",
+    "filterMonth": "本月",
+    "filterAllTypes": "全部類型",
+    "emptyTitle": "還沒有任何夢境記錄",
+    "emptySubtitle": "每一個夢都值得被記住",
+    "recordFirst": "記錄第一個夢境",
+    "noMatch": "沒有符合條件的夢境",
+    "noMatchHint": "試試調整篩選條件"
+  },
+  "createDream": {
+    "title": "記錄夢境"
+  },
+  "editDream": {
+    "title": "編輯夢境"
+  },
+  "login": {
+    "title": "歡迎回來",
+    "subtitle": "登入您的 DreamLog 帳號",
+    "submit": "登入",
+    "noAccount": "還沒有帳號？",
+    "register": "立即註冊"
+  },
+  "register": {
+    "title": "建立帳號",
+    "subtitle": "開始記錄您的夢境旅程",
+    "submit": "開始我的夢境旅程",
+    "hasAccount": "已有帳號？",
+    "login": "立即登入"
+  },
+  "dreamDetail": {
+    "tags": "主題標籤",
+    "shared": "🌐 已公開分享",
+    "private": "🔒 私人（點擊分享）",
+    "notFound": "找不到該夢境",
+    "deleteConfirm": "確定要刪除這個夢境嗎？"
+  },
+  "analysis": {
+    "title": "AI 分析",
+    "noAnalysis": "尚未進行 AI 分析",
+    "analyze": "一鍵分析",
+    "analyzing": "分析中..."
+  },
+  "comment": {
+    "title": "評論（{{count}}）",
+    "empty": "還沒有評論，成為第一個留言的人吧！",
+    "placeholder": "說點什麼...",
+    "submit": "送出",
+    "submitting": "送出中...",
+    "loginLink": "登入後",
+    "loginHint": "即可留言"
+  },
+  "explore": {
+    "title": "探索夢境",
+    "clearFilter": "× 清除篩選",
+    "empty": "還沒有公開的夢境"
+  },
+  "patternAnalysis": {
+    "title": "夢境模式分析",
+    "hint": "選擇分析範圍，AI 將歸納你的夢境模式與情緒走勢",
+    "days7": "最近 7 天",
+    "days30": "最近 30 天",
+    "days90": "最近 90 天",
+    "start": "開始分析",
+    "loading": "正在分析你的夢境模式...",
+    "themes": "重複主題",
+    "noThemes": "未偵測到顯著主題",
+    "emotionTrend": "情緒趨勢",
+    "insight": "綜合洞察",
+    "insufficientTitle": "夢境記錄還不夠多",
+    "insufficientBody": "請至少記錄 3 個夢境後再進行分析。\n繼續記錄你的夢境，讓 AI 發現更多模式。",
+    "error": "分析失敗，請稍後再試",
+    "footer": "共分析 {{count}} 個夢境・{{date}}"
+  },
   "error": {}
 }
