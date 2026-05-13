@@ -160,7 +160,7 @@ public class DreamsController : ControllerBase
         }
         catch (InvalidOperationException)
         {
-            return Conflict(new { message = "已經共鳴過這個夢境了" });
+            return Conflict(new ApiError("ALREADY_RESONATED"));
         }
     }
 
@@ -196,7 +196,7 @@ public class DreamsController : ControllerBase
         }
         catch (InvalidOperationException ex) when (ex.Message == "NOT_ENOUGH_DREAMS")
         {
-            return BadRequest(new { message = "夢境記錄不足，請至少記錄 3 個夢境後再分析" });
+            return BadRequest(new ApiError("NOT_ENOUGH_DREAMS"));
         }
     }
 }
