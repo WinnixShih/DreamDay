@@ -23,11 +23,11 @@ public class AuthController(IAuthService authService, IWebHostEnvironment env) :
         }
         catch (InvalidOperationException ex) when (ex.Message == "EMAIL_EXISTS")
         {
-            return Conflict(new { error = "Email already registered" });
+            return Conflict(new ApiError("EMAIL_EXISTS"));
         }
         catch (ArgumentException ex) when (ex.Message == "PASSWORD_TOO_SHORT")
         {
-            return BadRequest(new { error = "Password must be at least 8 characters" });
+            return BadRequest(new ApiError("PASSWORD_TOO_SHORT"));
         }
     }
 
@@ -50,7 +50,7 @@ public class AuthController(IAuthService authService, IWebHostEnvironment env) :
         }
         catch (UnauthorizedAccessException)
         {
-            return Unauthorized(new { error = "Invalid email or password" });
+            return Unauthorized(new ApiError("INVALID_CREDENTIALS"));
         }
     }
 
@@ -59,7 +59,7 @@ public class AuthController(IAuthService authService, IWebHostEnvironment env) :
     {
         var refreshToken = Request.Cookies[RefreshTokenCookie];
         if (string.IsNullOrEmpty(refreshToken))
-            return Unauthorized(new { error = "No refresh token" });
+            return Unauthorized(new ApiError("NO_REFRESH_TOKEN"));
 
         try
         {
@@ -77,7 +77,7 @@ public class AuthController(IAuthService authService, IWebHostEnvironment env) :
         }
         catch (UnauthorizedAccessException)
         {
-            return Unauthorized(new { error = "Invalid or expired refresh token" });
+            return Unauthorized(new ApiError("INVALID_REFRESH_TOKEN"));
         }
     }
 

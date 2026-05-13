@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/useAuth'
 import { registerSchema } from '../types/auth'
 import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
+import { getApiErrorCode } from '../utils/apiError'
 
 export function RegisterPage() {
   const { register } = useAuth()
@@ -40,12 +40,8 @@ export function RegisterPage() {
       await register(email, password)
       navigate('/', { replace: true })
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        const msg = (err.response?.data as { message?: string })?.message
-        setServerError(msg ?? '註冊失敗，請稍後再試')
-      } else {
-        setServerError('註冊失敗，請稍後再試')
-      }
+      const code = getApiErrorCode(err)
+      setServerError(t(`error.${code}`))
     } finally {
       setIsLoading(false)
     }
