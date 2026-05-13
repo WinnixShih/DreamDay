@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { InsightsBanner } from '../components/dream/InsightsBanner'
 import { PublicDreamCard } from '../components/dream/PublicDreamCard'
 import { TagBadge } from '../components/dream/TagBadge'
@@ -9,6 +10,7 @@ import { useUnresonate } from '../hooks/useUnresonate'
 import { useCommunityInsights } from '../hooks/useCommunityInsights'
 
 export function ExplorePage() {
+  const { t } = useTranslation()
   const [activeTag, setActiveTag] = useState<string | undefined>()
 
   const { data: insights } = useCommunityInsights()
@@ -22,7 +24,7 @@ export function ExplorePage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-bold text-dream-glow">探索夢境</h1>
+      <h1 className="text-2xl font-bold text-dream-glow">{t('explore.title')}</h1>
 
       {insights && <InsightsBanner insights={insights} />}
 
@@ -34,7 +36,7 @@ export function ExplorePage() {
               onClick={() => setActiveTag(undefined)}
               className="text-xs text-dream-muted hover:text-dream-glow px-2"
             >
-              × 清除篩選
+              {t('explore.clearFilter')}
             </button>
           )}
           {insights.topTags.map((tag) => (
@@ -54,7 +56,7 @@ export function ExplorePage() {
           <Spinner />
         </div>
       ) : dreams.length === 0 ? (
-        <p className="text-dream-muted text-center py-12">還沒有公開的夢境</p>
+        <p className="text-dream-muted text-center py-12">{t('explore.empty')}</p>
       ) : (
         <div className="space-y-4">
           {dreams.map((dream) => (
