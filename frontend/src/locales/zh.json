@@ -105,5 +105,16 @@
     "error": "分析失敗，請稍後再試",
     "footer": "共分析 {{count}} 個夢境・{{date}}"
   },
-  "error": {}
+  "error": {
+    "EMAIL_EXISTS": "此 Email 已被使用",
+    "PASSWORD_TOO_SHORT": "密碼至少需要 8 個字元",
+    "INVALID_CREDENTIALS": "Email 或密碼錯誤",
+    "NO_REFRESH_TOKEN": "登入已過期，請重新登入",
+    "INVALID_REFRESH_TOKEN": "登入已過期，請重新登入",
+    "ALREADY_RESONATED": "已經共鳴過這個夢境了",
+    "NOT_ENOUGH_DREAMS": "夢境記錄不足，請至少記錄 3 個夢境後再分析",
+    "UNKNOWN": "發生未知錯誤，請稍後再試",
+    "LOGIN_FAILED": "登入失敗，請稍後再試",
+    "REGISTER_FAILED": "註冊失敗，請稍後再試"
+  }
 }
