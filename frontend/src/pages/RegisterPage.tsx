@@ -65,9 +65,9 @@ export function RegisterPage() {
               className="text-3xl font-bold bg-gradient-to-r from-dream-glow to-dream-accent bg-clip-text text-transparent mb-1"
               style={{ fontFamily: "'Quicksand', sans-serif" }}
             >
-              建立帳號
+              {t('register.title')}
             </h1>
-            <p className="text-dream-muted text-sm">開始記錄您的夢境旅程</p>
+            <p className="text-dream-muted text-sm">{t('register.subtitle')}</p>
           </div>
 
           {serverError && (
@@ -87,32 +87,32 @@ export function RegisterPage() {
               autoComplete="email"
             />
             <Input
-              label="密碼"
+              label={t('form.password')}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               error={errors.password}
-              placeholder="至少 8 個字元"
+              placeholder={t('form.passwordPlaceholder')}
               autoComplete="new-password"
             />
             <Input
-              label="確認密碼"
+              label={t('form.confirmPassword')}
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               error={errors.confirmPassword}
-              placeholder="再次輸入密碼"
+              placeholder={t('form.confirmPasswordPlaceholder')}
               autoComplete="new-password"
             />
             <Button type="submit" variant="primary" isLoading={isLoading} className="w-full justify-center mt-2">
-              開始我的夢境旅程
+              {t('register.submit')}
             </Button>
           </form>
 
           <p className="text-center text-sm text-dream-muted">
-            已有帳號？{' '}
+            {t('register.hasAccount')}{' '}
             <Link to="/login" className="font-semibold text-dream-glow hover:text-dream-accent transition-colors">
-              立即登入
+              {t('register.login')}
             </Link>
           </p>
         </div>
