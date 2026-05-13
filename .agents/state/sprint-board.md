@@ -6,13 +6,32 @@
 |------|-----|
 | Sprint | #6 |
 | 開始日期 | 2026-05-12 |
-| Sprint 目標 | 共鳴取消 toggle（BL-017）+ README 英文化（BL-029）|
+| Sprint 目標 | 共鳴取消 toggle（BL-017）✅ + README 英文化（BL-029）✅ → i18n 基礎建設（BL-021/022/023） |
 | 負責 PM | PM Agent |
 | 負責 Architect | Architect Agent |
 
 ---
 
 ## 🟢 done
+
+### TASK-018：後端共鳴取消 endpoint（BL-017）
+
+- **狀態：** done
+- **PR：** [#15](https://github.com/WinnixShih/DreamDay/pull/15) ✅ merged 2026-05-13
+
+---
+
+### TASK-019：前端共鳴 Toggle UI（BL-017）
+
+- **狀態：** done
+- **PR：** [#15](https://github.com/WinnixShih/DreamDay/pull/15) ✅ merged 2026-05-13
+
+---
+
+### TASK-020：README 英文化第一版（BL-029）
+
+- **狀態：** done
+- **PR：** [#16](https://github.com/WinnixShih/DreamDay/pull/16) ✅ merged 2026-05-13
 
 ---
 
@@ -22,6 +41,28 @@
 
 ## 🟡 review-ready
 
+### TASK-021：BL-021 — i18next 安裝與 Provider 設定
+
+- **狀態：** review-ready
+- **Branch：** feat/BL-021-i18n-setup
+- **Priority：** P1
+- **設計文件：** `.agents/designs/2026-05-13-i18n-infrastructure.md`
+- **涉及檔案：**
+  - `frontend/package.json`（新增 i18next、react-i18next、i18next-browser-languagedetector）
+  - `frontend/src/i18n/index.ts`（新增）
+  - `frontend/src/locales/zh.json`（新增 skeleton）
+  - `frontend/src/locales/en.json`（新增 skeleton）
+  - `frontend/src/main.tsx`（修改：加入 `import './i18n'`）
+- **驗收條件：**
+  - [x] `npm install i18next react-i18next i18next-browser-languagedetector` 完成
+  - [x] `frontend/src/i18n/index.ts` 建立，使用 LanguageDetector + initReactI18next，fallbackLng: `'zh'`
+  - [x] `locales/zh.json` 與 `locales/en.json` skeleton 建立（含 `nav`、`common`、`form`、`error` 等空物件）
+  - [x] `main.tsx` 在 `import App` 之前加入 `import './i18n'`
+  - [x] `npm run build` 無 TypeScript 錯誤
+  - [x] `npm run lint` 通過
+- **依賴任務：** 無
+- **預估複雜度：** Small
+
 ---
 
 ## 🔴 in-progress
@@ -30,59 +71,67 @@
 
 ## ✅ ready
 
-### TASK-018：後端共鳴取消 endpoint（BL-017）
-
-- **狀態：** review-ready
-- **Priority：** P2
-- **Branch：** `feat/BL-017-resonate-toggle`
-- **設計文件：** `.agents/designs/2026-05-12-resonate-toggle.md`
-- **涉及檔案：**
-  - `backend/DreamJournal.API/Services/IDreamService.cs`
-  - `backend/DreamJournal.API/Services/DreamService.cs`
-  - `backend/DreamJournal.API/Controllers/DreamsController.cs`
-- **驗收條件：**
-  - [x] `DELETE /api/dreams/{dreamId}/resonate` 實作，需登入
-  - [x] 成功刪除回 200 OK + 更新後 PublicDreamResponse，找不到紀錄回 404
-  - [x] `dotnet build` 無錯誤
-- **依賴任務：** 無
-- **預估複雜度：** Small
-- **Engineer 紀錄：** 2026-05-12 完成，共 3 commits，build 0 errors
-
----
-
-### TASK-019：前端共鳴 Toggle UI（BL-017）
+### TASK-022：BL-022 — 抽出 common UI 字串到 i18n
 
 - **狀態：** ready
-- **Priority：** P2
-- **Branch：** `feat/BL-017-resonate-toggle`（同一 branch）
-- **設計文件：** `.agents/designs/2026-05-12-resonate-toggle.md`
+- **Priority：** P1
+- **設計文件：** `.agents/designs/2026-05-13-i18n-infrastructure.md`
 - **涉及檔案：**
-  - `frontend/src/api/dreams.ts`
-  - `frontend/src/hooks/useUnresonate.ts`（新增）
-  - `frontend/src/components/dream/PublicDreamCard.tsx`
-  - `frontend/src/pages/ExplorePage.tsx`
+  - `frontend/src/locales/zh.json`（填充所有 UI 字串翻譯）
+  - `frontend/src/locales/en.json`（填充對應英文翻譯）
+  - `frontend/src/components/layout/Navbar.tsx`（修改：使用 `useTranslation`）
+  - `frontend/src/pages/DreamListPage.tsx`（修改）
+  - `frontend/src/pages/CreateDreamPage.tsx`（修改）
+  - `frontend/src/pages/EditDreamPage.tsx`（修改）
+  - `frontend/src/components/dream/DreamForm.tsx`（修改）
+  - `frontend/src/pages/LoginPage.tsx`（修改）
+  - `frontend/src/pages/RegisterPage.tsx`（修改）
+  - `frontend/src/pages/DreamDetailPage.tsx`（修改）
+  - `frontend/src/components/dream/AnalysisPanel.tsx`（修改）
+  - `frontend/src/components/dream/CommentSection.tsx`（修改）
+  - `frontend/src/pages/ExplorePage.tsx`（修改）
+  - `frontend/src/pages/PatternAnalysisPage.tsx`（修改）
 - **驗收條件：**
-  - [ ] 已共鳴狀態點擊按鈕 → 呼叫 DELETE → 回到未共鳴狀態
-  - [ ] 樂觀更新（不等 server 回應就先更新 UI）
+  - [ ] Navbar 的「探索」「我的夢境」「記錄夢境」「登出」「登入」改用 `t('nav.*')`
+  - [ ] DreamListPage 的頁面標題、Tab 按鈕文字、篩選文字、空狀態文字全部使用 `t()`
+  - [ ] DreamForm 的 label 與 placeholder 全部使用 `t()`
+  - [ ] LoginPage / RegisterPage 的 heading、button、link 文字全部使用 `t()`
+  - [ ] DreamDetailPage 的返回、編輯、刪除、confirm dialog 全部使用 `t()`
+  - [ ] AnalysisPanel、CommentSection、ExplorePage、PatternAnalysisPage 完成字串抽出
+  - [ ] **不動** `EMOTION_LABELS`、`DREAM_TYPE_LABELS`（Badge 文字）
+  - [ ] **不動** AI 解夢輸出欄位、行銷 tagline
   - [ ] `npm run build` 無 TypeScript 錯誤
-- **依賴任務：** TASK-018（API 契約）
-- **預估複雜度：** Small
+  - [ ] `npm run test:run` 所有現有測試通過（不得因 i18n 改動而壞掉）
+- **依賴任務：** TASK-021
+- **預估複雜度：** Medium
 
 ---
 
-### TASK-020：README 英文化第一版（BL-029）
+### TASK-023：BL-023 — 後端 API error_code 結構 + 前端翻譯
 
 - **狀態：** ready
-- **Priority：** P3
-- **Branch：** `feat/BL-029-readme-en`（待建立）
-- **設計文件：** 無需，直接實作
+- **Priority：** P2
+- **設計文件：** `.agents/designs/2026-05-13-i18n-infrastructure.md`
 - **涉及檔案：**
-  - `README.md`（根目錄）
+  - `backend/DreamJournal.API/DTOs/ApiError.cs`（新增）
+  - `backend/DreamJournal.API/Controllers/AuthController.cs`（修改 error response）
+  - `backend/DreamJournal.API/Controllers/DreamsController.cs`（修改 error response）
+  - `frontend/src/locales/zh.json`（補充 `error.*` 翻譯）
+  - `frontend/src/locales/en.json`（補充 `error.*` 翻譯）
+  - `frontend/src/utils/apiError.ts`（新增 `getApiErrorCode()` 工具函式）
+  - `frontend/src/pages/LoginPage.tsx`（修改 catch block）
+  - `frontend/src/pages/RegisterPage.tsx`（修改 catch block）
 - **驗收條件：**
-  - [ ] 根目錄 README.md 改為英文，介紹產品、技術棧、本地開發方式
-  - [ ] 定位符合 Personal AI Dream Coach 方向
-  - [ ] 文字自然流暢（非機翻）
-- **依賴任務：** 無
+  - [ ] 後端新增 `ApiError` DTO：`{ ErrorCode: string }`
+  - [ ] `AuthController` 所有 error response 改為 `{ error_code: "..." }` 格式（EMAIL_EXISTS、PASSWORD_TOO_SHORT、INVALID_CREDENTIALS、NO_REFRESH_TOKEN、INVALID_REFRESH_TOKEN）
+  - [ ] `DreamsController` error response 改為 `{ error_code: "ALREADY_RESONATED" }` 和 `{ error_code: "NOT_ENOUGH_DREAMS" }`
+  - [ ] `dotnet build` 無錯誤
+  - [ ] 前端新增 `src/utils/apiError.ts`，匯出 `getApiErrorCode(err: unknown): string`
+  - [ ] `locales/zh.json` `error` 區段填充所有 error_code 對應翻譯
+  - [ ] `LoginPage`、`RegisterPage` catch block 改用 `t(\`error.\${getApiErrorCode(err)}\`)`
+  - [ ] `import type` 用於任何型別 import
+  - [ ] `npm run build` 無 TypeScript 錯誤
+- **依賴任務：** TASK-021（前端部分）；後端部分可獨立開始
 - **預估複雜度：** Small
 
 ---
