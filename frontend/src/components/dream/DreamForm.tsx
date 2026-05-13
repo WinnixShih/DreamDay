@@ -1,5 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslation } from 'react-i18next'
 import { dreamSchema, EMOTIONS, DREAM_TYPES, EMOTION_LABELS, DREAM_TYPE_LABELS } from '../../types/dream'
 import type { DreamFormData } from '../../types/dream'
 import { Button, Input, Textarea, Select } from '../ui'
@@ -15,8 +16,10 @@ export function DreamForm({
   defaultValues,
   onSubmit,
   isSubmitting = false,
-  submitLabel = '儲存',
+  submitLabel,
 }: DreamFormProps) {
+  const { t } = useTranslation()
+  const resolvedSubmitLabel = submitLabel ?? t('form.save')
   const {
     register,
     handleSubmit,
@@ -34,40 +37,40 @@ export function DreamForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       <Input
-        label="標題"
+        label={t('form.title')}
         {...register('title')}
         error={errors.title?.message}
-        placeholder="今晚的夢境..."
+        placeholder={t('form.titlePlaceholder')}
       />
       <Textarea
-        label="內容"
+        label={t('form.content')}
         rows={6}
         {...register('content')}
         error={errors.content?.message}
-        placeholder="描述你的夢境..."
+        placeholder={t('form.contentPlaceholder')}
       />
       <Input
-        label="夢境日期"
+        label={t('form.dreamDate')}
         type="date"
         {...register('dreamDate')}
         error={errors.dreamDate?.message}
       />
-      <Select label="情緒" {...register('emotion')} error={errors.emotion?.message}>
+      <Select label={t('form.emotion')} {...register('emotion')} error={errors.emotion?.message}>
         {EMOTIONS.map((e) => (
           <option key={e} value={e}>
             {EMOTION_LABELS[e]}
           </option>
         ))}
       </Select>
-      <Select label="夢境類型" {...register('dreamType')} error={errors.dreamType?.message}>
-        {DREAM_TYPES.map((t) => (
-          <option key={t} value={t}>
-            {DREAM_TYPE_LABELS[t]}
+      <Select label={t('form.dreamType')} {...register('dreamType')} error={errors.dreamType?.message}>
+        {DREAM_TYPES.map((type) => (
+          <option key={type} value={type}>
+            {DREAM_TYPE_LABELS[type]}
           </option>
         ))}
       </Select>
       <Button type="submit" isLoading={isSubmitting} className="w-full">
-        {submitLabel}
+        {resolvedSubmitLabel}
       </Button>
     </form>
   )

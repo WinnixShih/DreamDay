@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDreams } from '../hooks'
 import { DreamCard } from '../components/dream/DreamCard'
 import { DreamCalendar } from '../components/dream/DreamCalendar'
@@ -11,24 +12,25 @@ import { DREAM_TYPE_LABELS } from '../types/dream'
 type TimeRange = 'all' | 'week' | 'month'
 type ViewMode = 'list' | 'calendar'
 
-const TIME_RANGE_LABELS: Record<TimeRange, string> = {
-  all: '全部',
-  week: '本週',
-  month: '本月',
-}
-
-const DREAM_TYPE_FILTERS: { value: DreamType | 'all'; label: string }[] = [
-  { value: 'all', label: '全部類型' },
-  { value: 'Normal', label: DREAM_TYPE_LABELS.Normal },
-  { value: 'Nightmare', label: DREAM_TYPE_LABELS.Nightmare },
-  { value: 'LucidDream', label: DREAM_TYPE_LABELS.LucidDream },
-]
-
 export function DreamListPage() {
+  const { t } = useTranslation()
   const { data: dreams, isLoading, error } = useDreams()
   const [timeRange, setTimeRange] = useState<TimeRange>('all')
   const [dreamType, setDreamType] = useState<DreamType | 'all'>('all')
   const [viewMode, setViewMode] = useState<ViewMode>('list')
+
+  const TIME_RANGE_LABELS: Record<TimeRange, string> = {
+    all: t('dreamList.filterAll'),
+    week: t('dreamList.filterWeek'),
+    month: t('dreamList.filterMonth'),
+  }
+
+  const DREAM_TYPE_FILTERS: { value: DreamType | 'all'; label: string }[] = [
+    { value: 'all', label: t('dreamList.filterAllTypes') },
+    { value: 'Normal', label: DREAM_TYPE_LABELS.Normal },
+    { value: 'Nightmare', label: DREAM_TYPE_LABELS.Nightmare },
+    { value: 'LucidDream', label: DREAM_TYPE_LABELS.LucidDream },
+  ]
 
   function handleDateClick(dreamId: string) {
     setViewMode('list')
@@ -75,7 +77,7 @@ export function DreamListPage() {
 
   if (error) {
     return (
-      <div className="text-red-500 text-center py-20 font-medium">載入失敗，請稍後再試</div>
+      <div className="text-red-500 text-center py-20 font-medium">{t('common.loadError')}</div>
     )
   }
 
@@ -83,13 +85,13 @@ export function DreamListPage() {
     return (
       <div className="text-center py-24">
         <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-dream-primary to-dream-accent opacity-30 blur-2xl" />
-        <p className="text-dream-muted text-lg mb-2 font-medium">還沒有任何夢境記錄</p>
-        <p className="text-dream-muted text-sm mb-6">每一個夢都值得被記住</p>
+        <p className="text-dream-muted text-lg mb-2 font-medium">{t('dreamList.emptyTitle')}</p>
+        <p className="text-dream-muted text-sm mb-6">{t('dreamList.emptySubtitle')}</p>
         <Link
           to="/dreams/new"
           className="inline-block px-6 py-2.5 bg-gradient-to-r from-dream-primary to-dream-accent text-dream-text font-semibold rounded-xl hover:shadow-lg hover:shadow-dream-primary/40 hover:scale-105 transition-all duration-200"
         >
-          記錄第一個夢境
+          {t('dreamList.recordFirst')}
         </Link>
       </div>
     )
@@ -101,7 +103,7 @@ export function DreamListPage() {
         className="text-3xl font-bold mb-6 bg-gradient-to-r from-dream-glow to-dream-accent bg-clip-text text-transparent"
         style={{ fontFamily: "'Quicksand', sans-serif" }}
       >
-        我的夢境
+        {t('dreamList.title')}
       </h1>
 
       <EmotionTrendChart />
@@ -116,7 +118,7 @@ export function DreamListPage() {
               : 'bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30'
           }`}
         >
-          列表
+          {t('dreamList.viewList')}
         </button>
         <button
           onClick={() => setViewMode('calendar')}
@@ -126,13 +128,13 @@ export function DreamListPage() {
               : 'bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30'
           }`}
         >
-          日曆
+          {t('dreamList.viewCalendar')}
         </button>
         <Link
           to="/my-dreams/patterns"
           className="px-3 py-1.5 rounded-full text-sm font-medium bg-white/10 text-dream-muted hover:bg-white/20 hover:text-dream-glow border border-dream-border/30 transition-all duration-200"
         >
-          模式分析
+          {t('dreamList.patternAnalysis')}
         </Link>
       </div>
 
@@ -183,8 +185,8 @@ export function DreamListPage() {
 
           {filteredDreams.length === 0 ? (
             <div className="text-center py-16">
-              <p className="text-dream-muted text-lg">沒有符合條件的夢境</p>
-              <p className="text-dream-muted text-sm mt-2">試試調整篩選條件</p>
+              <p className="text-dream-muted text-lg">{t('dreamList.noMatch')}</p>
+              <p className="text-dream-muted text-sm mt-2">{t('dreamList.noMatchHint')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
