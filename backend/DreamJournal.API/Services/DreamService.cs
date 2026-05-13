@@ -232,6 +232,21 @@ public class DreamService : IDreamService
         return ToPublicResponse(dream, hasResonated: true);
     }
 
+    public async Task<PublicDreamResponse?> UnresonateDreamAsync(string id, string userId)
+    {
+        var resonance = await _db.DreamResonances
+            .FirstOrDefaultAsync(r => r.UserId == userId && r.DreamShortId == id);
+        if (resonance is null) return null;
+
+        var dream = await _db.Dreams.FirstOrDefaultAsync(d => d.ShortId == id && d.IsPublic);
+        if (dream is null) return null;
+
+        _db.DreamResonances.Remove(resonance);
+        dream.ResonanceCount = Math.Max(0, dream.ResonanceCount - 1);
+        await _db.SaveChangesAsync();
+        return ToPublicResponse(dream, hasResonated: false);
+    }
+
     public async Task<List<PublicDreamResponse>> GetSimilarDreamsAsync(string id)
     {
         var dream = await _db.Dreams.FirstOrDefaultAsync(d => d.ShortId == id);

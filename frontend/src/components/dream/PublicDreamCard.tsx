@@ -8,11 +8,24 @@ interface PublicDreamCardProps {
   dream: PublicDream
   onResonate: (id: string) => void
   isResonating?: boolean
+  onUnresonate: (id: string) => void
+  isUnresonating?: boolean
   onTagClick?: (tag: string) => void
 }
 
-export function PublicDreamCard({ dream, onResonate, isResonating, onTagClick }: PublicDreamCardProps) {
-  const canResonate = !dream.hasResonated && !isResonating
+export function PublicDreamCard({ dream, onResonate, isResonating, onUnresonate, isUnresonating, onTagClick }: PublicDreamCardProps) {
+  const isPending = isResonating || isUnresonating
+
+  const handleResonateClick = () => {
+    if (isPending) {
+      return
+    }
+    if (dream.hasResonated) {
+      onUnresonate(dream.id)
+    } else {
+      onResonate(dream.id)
+    }
+  }
 
   return (
     <div className="bg-dream-surface border border-dream-border rounded-xl p-5 space-y-3 shadow-sm hover:border-dream-accent hover:shadow-md transition-all duration-200">
@@ -32,12 +45,12 @@ export function PublicDreamCard({ dream, onResonate, isResonating, onTagClick }:
       <div className="flex items-center justify-between pt-1">
         <span className="text-dream-muted text-xs">{dream.dreamDate}</span>
         <button
-          onClick={() => canResonate && onResonate(dream.id)}
-          disabled={!canResonate}
-          title={dream.hasResonated ? '已共鳴' : '共鳴'}
+          onClick={handleResonateClick}
+          disabled={isPending}
+          title={dream.hasResonated ? '取消共鳴' : '共鳴'}
           className={`flex items-center gap-1.5 text-sm transition-colors disabled:cursor-not-allowed ${
             dream.hasResonated
-              ? 'text-dream-glow opacity-70'
+              ? 'text-dream-glow hover:text-dream-accent disabled:opacity-70'
               : 'text-dream-accent hover:text-dream-glow disabled:opacity-50'
           }`}
         >
