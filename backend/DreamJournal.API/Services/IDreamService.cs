@@ -22,5 +22,6 @@ public interface IDreamService
     // Community (public, no auth required)
     Task<List<PublicDreamResponse>> GetPublicDreamsAsync(string? tag = null, string? currentUserId = null);
     Task<PublicDreamResponse?> ResonateDreamAsync(string id, string userId);
+    Task<PublicDreamResponse?> UnresonateDreamAsync(string id, string userId);
     Task<List<PublicDreamResponse>> GetSimilarDreamsAsync(string id);
 }
