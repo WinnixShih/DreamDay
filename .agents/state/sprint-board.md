@@ -35,15 +35,9 @@
 
 ---
 
-## 🔵 qa-passed
-
----
-
-## 🟡 review-ready
-
 ### TASK-021：BL-021 — i18next 安裝與 Provider 設定
 
-- **狀態：** review-ready
+- **狀態：** done
 - **Branch：** feat/BL-021-i18n-setup
 - **Priority：** P1
 - **設計文件：** `.agents/designs/2026-05-13-i18n-infrastructure.md`
@@ -62,6 +56,15 @@
   - [x] `npm run lint` 通過
 - **依賴任務：** 無
 - **預估複雜度：** Small
+- **Merge 至 main：** 2026-05-13
+
+---
+
+## 🔵 qa-passed
+
+---
+
+## 🟡 review-ready
 
 ---
 
