@@ -62,21 +62,21 @@
 
 ## 🔵 qa-passed
 
+### TASK-023：BL-023 — 後端 API error_code 結構 + 前端翻譯
+
+- **狀態：** qa-passed
+- **Branch：** feat/BL-023-error-code
+- **Priority：** P2
+- **設計文件：** `.agents/designs/2026-05-13-i18n-infrastructure.md`
+- **QA 報告：** 2026-05-13 QA Agent — 全部通過（含 JsonPropertyName 修正驗證）
+
 ---
 
 ## 🟡 review-ready
 
----
-
-## 🔴 in-progress
-
----
-
-## ✅ ready
-
 ### TASK-022：BL-022 — 抽出 common UI 字串到 i18n
 
-- **狀態：** in-progress
+- **狀態：** review-ready
 - **Branch：** feat/BL-022-i18n-ui-strings
 - **Priority：** P1
 - **設計文件：** `.agents/designs/2026-05-13-i18n-infrastructure.md`
@@ -108,36 +108,6 @@
   - [ ] `npm run test:run` 所有現有測試通過（不得因 i18n 改動而壞掉）
 - **依賴任務：** TASK-021
 - **預估複雜度：** Medium
-
----
-
-### TASK-023：BL-023 — 後端 API error_code 結構 + 前端翻譯
-
-- **狀態：** review-ready
-- **Branch：** feat/BL-023-error-code
-- **Priority：** P2
-- **設計文件：** `.agents/designs/2026-05-13-i18n-infrastructure.md`
-- **涉及檔案：**
-  - `backend/DreamJournal.API/DTOs/ApiError.cs`（新增）
-  - `backend/DreamJournal.API/Controllers/AuthController.cs`（修改 error response）
-  - `backend/DreamJournal.API/Controllers/DreamsController.cs`（修改 error response）
-  - `frontend/src/locales/zh.json`（補充 `error.*` 翻譯）
-  - `frontend/src/locales/en.json`（補充 `error.*` 翻譯）
-  - `frontend/src/utils/apiError.ts`（新增 `getApiErrorCode()` 工具函式）
-  - `frontend/src/pages/LoginPage.tsx`（修改 catch block）
-  - `frontend/src/pages/RegisterPage.tsx`（修改 catch block）
-- **驗收條件：**
-  - [ ] 後端新增 `ApiError` DTO：`{ ErrorCode: string }`
-  - [ ] `AuthController` 所有 error response 改為 `{ error_code: "..." }` 格式（EMAIL_EXISTS、PASSWORD_TOO_SHORT、INVALID_CREDENTIALS、NO_REFRESH_TOKEN、INVALID_REFRESH_TOKEN）
-  - [ ] `DreamsController` error response 改為 `{ error_code: "ALREADY_RESONATED" }` 和 `{ error_code: "NOT_ENOUGH_DREAMS" }`
-  - [ ] `dotnet build` 無錯誤
-  - [ ] 前端新增 `src/utils/apiError.ts`，匯出 `getApiErrorCode(err: unknown): string`
-  - [ ] `locales/zh.json` `error` 區段填充所有 error_code 對應翻譯
-  - [ ] `LoginPage`、`RegisterPage` catch block 改用 `t(\`error.\${getApiErrorCode(err)}\`)`
-  - [ ] `import type` 用於任何型別 import
-  - [ ] `npm run build` 無 TypeScript 錯誤
-- **依賴任務：** TASK-021（前端部分）；後端部分可獨立開始
-- **預估複雜度：** Small
 
 ---
 
