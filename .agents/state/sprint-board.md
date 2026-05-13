@@ -76,7 +76,8 @@
 
 ### TASK-022：BL-022 — 抽出 common UI 字串到 i18n
 
-- **狀態：** ready
+- **狀態：** in-progress
+- **Branch：** feat/BL-022-i18n-ui-strings
 - **Priority：** P1
 - **設計文件：** `.agents/designs/2026-05-13-i18n-infrastructure.md`
 - **涉及檔案：**
@@ -112,7 +113,8 @@
 
 ### TASK-023：BL-023 — 後端 API error_code 結構 + 前端翻譯
 
-- **狀態：** ready
+- **狀態：** review-ready
+- **Branch：** feat/BL-023-error-code
 - **Priority：** P2
 - **設計文件：** `.agents/designs/2026-05-13-i18n-infrastructure.md`
 - **涉及檔案：**
