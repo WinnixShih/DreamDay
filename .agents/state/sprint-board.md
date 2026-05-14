@@ -389,7 +389,7 @@
 
 ### TASK-024：pgvector extension + Dream.Embedding 欄位 + EF Migration（BL-024）
 
-- **狀態：** in-progress
+- **狀態：** review-ready
 - **Priority：** P0（其他 RAG task 的前置）
 - **Assignee：** Engineer Agent
 - **Branch：** `feat/BL-024-pgvector-embedding`
@@ -401,13 +401,13 @@
   - `backend/DreamJournal.API/Data/DreamDbContext.cs`（新增 HasPostgresExtension + `vector(768)` column type）
   - `backend/DreamJournal.API/Migrations/`（新增 AddDreamEmbedding migration，含 `CREATE EXTENSION IF NOT EXISTS vector;`）
 - **驗收條件：**
-  - [ ] `docker-compose.yml` 改用 `pgvector/pgvector:pg16`（保留其餘設定不變）
-  - [ ] `Pgvector.EntityFrameworkCore` NuGet 安裝成功
-  - [ ] `Dream.cs` 新增 `public Vector? Embedding { get; set; }`（using Pgvector）
-  - [ ] `DreamDbContext.OnModelCreating` 加入 `builder.HasPostgresExtension("vector")` 與 `e.Property(x => x.Embedding).HasColumnType("vector(768)").IsRequired(false)`
-  - [ ] Migration 新增，內含 `CREATE EXTENSION IF NOT EXISTS vector;` SQL
-  - [ ] `dotnet build` 無錯誤
-  - [ ] `docker compose up -d` 後 `dotnet ef database update` 可成功執行
+  - [x] `docker-compose.yml` 改用 `pgvector/pgvector:pg16`（保留其餘設定不變）
+  - [x] `Pgvector.EntityFrameworkCore` NuGet 安裝成功（v0.2.0，相容 Npgsql 8.x）
+  - [x] `Dream.cs` 新增 `public Vector? Embedding { get; set; }`（using Pgvector）
+  - [x] `DreamDbContext.OnModelCreating` 加入 `builder.HasPostgresExtension("vector")` 與 `e.Property(x => x.Embedding).HasColumnType("vector(768)").IsRequired(false)`
+  - [x] Migration 新增，內含 `CREATE EXTENSION IF NOT EXISTS vector;` SQL
+  - [x] `dotnet build` 無錯誤（0 errors）
+  - [ ] `docker compose up -d` 後 `dotnet ef database update` 可成功執行（待 QA 環境驗證）
 - **依賴任務：** 無
 - **預估複雜度：** Small（1-2 hr）
 
