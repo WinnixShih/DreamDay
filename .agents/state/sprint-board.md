@@ -373,23 +373,9 @@
 
 ## 🔵 qa-passed
 
----
-
-## 🟡 review-ready
-
----
-
-## 🔴 in-progress
-
----
-
-## ✅ ready
-
----
-
 ### TASK-024：pgvector extension + Dream.Embedding 欄位 + EF Migration（BL-024）
 
-- **狀態：** review-ready
+- **狀態：** qa-passed
 - **Priority：** P0（其他 RAG task 的前置）
 - **Assignee：** Engineer Agent
 - **Branch：** `feat/BL-024-pgvector-embedding`
@@ -407,9 +393,10 @@
   - [x] `DreamDbContext.OnModelCreating` 加入 `builder.HasPostgresExtension("vector")` 與 `e.Property(x => x.Embedding).HasColumnType("vector(768)").IsRequired(false)`
   - [x] Migration 新增，內含 `CREATE EXTENSION IF NOT EXISTS vector;` SQL
   - [x] `dotnet build` 無錯誤（0 errors）
-  - [ ] `docker compose up -d` 後 `dotnet ef database update` 可成功執行（待 QA 環境驗證）
+  - [x] `docker compose up -d` 後 `dotnet ef database update` 可成功執行（QA 已用真實 pgvector DB 驗證：extension v0.8.2 安裝、`Embedding vector(768)` 欄位建立、Down 回滾可逆）
 - **依賴任務：** 無
 - **預估複雜度：** Small（1-2 hr）
+- **QA 報告：** 2026-05-18 QA Agent — 全部 7 項驗收條件通過，`dotnet build` 0 error 0 warning，真實 pgvector DB migration up/down/re-apply 全程驗證通過，無 bug。詳見 `.agents/reviews/2026-05-14-qa-TASK-024.md`
 
 ---
 
