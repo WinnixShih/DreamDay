@@ -1,4 +1,5 @@
 using NanoidDotNet;
+using Pgvector;
 
 namespace DreamJournal.API.Models;
 
@@ -17,6 +18,8 @@ public class Dream
     public int ResonanceCount { get; set; } = 0;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    public Vector? Embedding { get; set; }
 
     // Auth relationship (nullable for transition period)
     public Guid? UserId { get; set; }
