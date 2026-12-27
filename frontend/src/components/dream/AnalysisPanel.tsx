@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useAnalyzeDream } from '../../hooks'
+import { useAnalyzeDream, useFeatures } from '../../hooks'
 import { Button } from '../ui'
 
 interface AnalysisPanelProps {
@@ -10,6 +10,7 @@ interface AnalysisPanelProps {
 export function AnalysisPanel({ dreamId, analysis }: AnalysisPanelProps) {
   const { t } = useTranslation()
   const { mutate, isPending } = useAnalyzeDream(dreamId)
+  const { data: features } = useFeatures()
 
   if (analysis) {
     return (
@@ -19,6 +20,8 @@ export function AnalysisPanel({ dreamId, analysis }: AnalysisPanelProps) {
       </div>
     )
   }
+
+  if (!features?.aiAnalysis) return null
 
   return (
     <div className="bg-dream-surface border border-dream-border rounded-xl p-5 flex flex-col items-center gap-4">

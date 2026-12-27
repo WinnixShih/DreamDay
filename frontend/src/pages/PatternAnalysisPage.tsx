@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import axios from 'axios'
 import { useTranslation } from 'react-i18next'
-import { usePatternAnalysis } from '../hooks'
+import { useFeatures, usePatternAnalysis } from '../hooks'
 import { Spinner } from '../components/ui'
 import type { PatternAnalysisResult } from '../types/dream'
 
@@ -62,6 +62,7 @@ export function PatternAnalysisPage() {
   const { t } = useTranslation()
   const [selectedDays, setSelectedDays] = useState<DayRange>(30)
   const { mutate, isPending, isError, error, data, reset } = usePatternAnalysis()
+  const { data: features, isLoading: isLoadingFeatures } = useFeatures()
 
   const DAY_LABELS: Record<DayRange, string> = {
     7: t('patternAnalysis.days7'),
@@ -77,6 +78,18 @@ export function PatternAnalysisPage() {
   function handleAnalyze() {
     reset()
     mutate(selectedDays)
+  }
+
+  if (isLoadingFeatures) {
+    return (
+      <div className="flex justify-center py-16">
+        <Spinner className="text-dream-glow h-10 w-10" />
+      </div>
+    )
+  }
+
+  if (!features?.aiAnalysis) {
+    return <p className="text-center text-dream-muted py-16">{t('error.AI_UNAVAILABLE')}</p>
   }
 
   return (
