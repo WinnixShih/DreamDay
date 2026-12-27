@@ -63,7 +63,7 @@ public class TestWebApplicationFactory : WebApplicationFactory<Program>
 
             // Add InMemory DbContext
             services.AddDbContext<DreamDbContext>(opts =>
-                opts.UseInMemoryDatabase(_dbName));
+                opts.UseTestDatabase(_dbName));
 
             // Replace IAiService with mock
             services.RemoveAll<IAiService>();

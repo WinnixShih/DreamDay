@@ -13,10 +13,7 @@ public class DreamServiceTests
 
     private static DreamDbContext CreateDbContext()
     {
-        var options = new DbContextOptionsBuilder<DreamDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .Options;
-        return new DreamDbContext(options);
+        return TestDatabase.CreateContext();
     }
 
     private static DreamService CreateService(DreamDbContext db)
@@ -324,5 +321,19 @@ public class DreamServiceTests
 
         // Assert
         Assert.False(result);
+    }
+
+    [Fact]
+    public async Task Embedding_RoundTripsThroughDatabase()
+    {
+        using var db = CreateDbContext();
+        var dream = new Dream { Title = "t", Content = "c", Embedding = new Pgvector.Vector(new[] { 0.5f, -1.25f, 2f }) };
+        db.Dreams.Add(dream);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var saved = await db.Dreams.SingleAsync(d => d.Id == dream.Id);
+
+        Assert.Equal(new[] { 0.5f, -1.25f, 2f }, saved.Embedding!.ToArray());
     }
 }
