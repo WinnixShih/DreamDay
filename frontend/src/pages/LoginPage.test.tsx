@@ -81,7 +81,7 @@ describe('LoginPage', () => {
     const { default: axios } = await import('axios')
     const axiosError = new axios.AxiosError('Unauthorized')
     axiosError.response = {
-      data: { message: '帳號或密碼錯誤' },
+      data: { error_code: 'INVALID_CREDENTIALS' },
       status: 401,
       statusText: 'Unauthorized',
       headers: {},
@@ -99,7 +99,7 @@ describe('LoginPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /登入/i }))
 
     await waitFor(() => {
-      expect(screen.getByText('帳號或密碼錯誤')).toBeInTheDocument()
+      expect(screen.getByText('Email 或密碼錯誤')).toBeInTheDocument()
     })
   })
 })
