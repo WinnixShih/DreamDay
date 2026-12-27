@@ -1,5 +1,6 @@
-export { dreamKeys } from './queryKeys'
+export { dreamKeys, featureKeys } from './queryKeys'
 export { useDreams } from './useDreams'
+export { useFeatures } from './useFeatures'
 export { useDream } from './useDream'
 export { useCreateDream } from './useCreateDream'
 export { useUpdateDream } from './useUpdateDream'

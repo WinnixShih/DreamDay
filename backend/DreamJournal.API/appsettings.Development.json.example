@@ -3,7 +3,7 @@
     "DefaultConnection": "Host=localhost;Port=5432;Database=dreamjournal;Username=postgres;Password=postgres"
   },
   "Gemini": {
-    "ApiKey": "YOUR_GEMINI_API_KEY_HERE",
+    "ApiKey": "",
     "Model": "gemini-2.5-flash",
     "EmbeddingModel": "text-embedding-004"
   },

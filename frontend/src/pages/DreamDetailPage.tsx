@@ -10,12 +10,14 @@ import { SimilarDreams } from '../components/dream/SimilarDreams'
 import { CommentSection } from '../components/dream/CommentSection'
 import { useShareDream } from '../hooks/useShareDream'
 import { useSimilarDreams } from '../hooks/useSimilarDreams'
+import { useFeatures } from '../hooks/useFeatures'
 
 export function DreamDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { t } = useTranslation()
   const { data: dream, isLoading, error } = useDream(id!)
+  const { data: features } = useFeatures()
   const { mutate: deleteDream, isPending: isDeleting } = useDeleteDream()
   const shareMutation = useShareDream(id!)
   const { data: similar = [] } = useSimilarDreams(id!, dream?.isPublic ?? false)
@@ -38,6 +40,8 @@ export function DreamDetailPage() {
       onSuccess: () => navigate('/'),
     })
   }
+
+  const canGenerateTags = Boolean(features?.aiAnalysis && dream.isOwner && !dream.isPublic)
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -70,14 +74,16 @@ export function DreamDetailPage() {
       </div>
 
       {/* Tags 區塊 */}
-      <div className="space-y-2">
-        <h3 className="text-dream-text-soft text-sm font-medium">{t('dreamDetail.tags')}</h3>
-        <TagList
-          tags={dream.tags}
-          onGenerate={dream.isOwner && !dream.isPublic ? () => shareMutation.mutate() : undefined}
-          isGenerating={shareMutation.isPending}
-        />
-      </div>
+      {(dream.tags.length > 0 || canGenerateTags) && (
+        <div className="space-y-2">
+          <h3 className="text-dream-text-soft text-sm font-medium">{t('dreamDetail.tags')}</h3>
+          <TagList
+            tags={dream.tags}
+            onGenerate={canGenerateTags ? () => shareMutation.mutate() : undefined}
+            isGenerating={shareMutation.isPending}
+          />
+        </div>
+      )}
 
       {/* 分享 Toggle — 僅限擁有者 */}
       {dream.isOwner && (

@@ -113,6 +113,7 @@
     "INVALID_REFRESH_TOKEN": "登入已過期，請重新登入",
     "ALREADY_RESONATED": "已經共鳴過這個夢境了",
     "NOT_ENOUGH_DREAMS": "夢境記錄不足，請至少記錄 3 個夢境後再分析",
+    "AI_UNAVAILABLE": "AI 分析功能尚未開放",
     "UNKNOWN": "發生未知錯誤，請稍後再試",
     "LOGIN_FAILED": "登入失敗，請稍後再試",
     "REGISTER_FAILED": "註冊失敗，請稍後再試"

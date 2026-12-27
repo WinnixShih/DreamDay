@@ -57,7 +57,7 @@ docker compose up -d
 # 3. Backend (port 5000)
 cd backend/DreamJournal.API
 cp appsettings.Development.json.example appsettings.Development.json
-# Fill in your PostgreSQL connection string and Gemini API key
+# Fill in your PostgreSQL connection string (Gemini API key is optional; AI features stay hidden without it)
 dotnet run
 # → http://localhost:5000
 # → Swagger UI: http://localhost:5000/swagger
@@ -79,7 +79,7 @@ Create `backend/DreamJournal.API/appsettings.Development.json` (excluded from gi
     "DefaultConnection": "Host=localhost;Port=5432;Database=dreamjournal;Username=postgres;Password=postgres"
   },
   "Gemini": {
-    "ApiKey": "your-gemini-api-key-here"
+    "ApiKey": ""
   },
   "Jwt": {
     "Secret": "your-jwt-secret-here"
