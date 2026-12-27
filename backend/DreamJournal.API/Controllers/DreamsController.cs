@@ -109,6 +109,10 @@ public class DreamsController : ControllerBase
         {
             return Forbid();
         }
+        catch (AiUnavailableException)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new ApiError("AI_UNAVAILABLE"));
+        }
     }
 
     [HttpGet("stats")]
@@ -197,6 +201,10 @@ public class DreamsController : ControllerBase
         catch (InvalidOperationException ex) when (ex.Message == "NOT_ENOUGH_DREAMS")
         {
             return BadRequest(new ApiError("NOT_ENOUGH_DREAMS"));
+        }
+        catch (AiUnavailableException)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new ApiError("AI_UNAVAILABLE"));
         }
     }
 }
