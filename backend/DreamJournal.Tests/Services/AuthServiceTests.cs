@@ -11,10 +11,7 @@ public class AuthServiceTests
 {
     private static DreamDbContext CreateDbContext()
     {
-        var options = new DbContextOptionsBuilder<DreamDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .Options;
-        return new DreamDbContext(options);
+        return TestDatabase.CreateContext();
     }
 
     private static IJwtService CreateMockJwtService(

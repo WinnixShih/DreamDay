@@ -12,10 +12,7 @@ public class DreamServiceAnalyzeTests
 
     private static (DreamDbContext db, IAiService ai, DreamService service) CreateSetup()
     {
-        var options = new DbContextOptionsBuilder<DreamDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .Options;
-        var db = new DreamDbContext(options);
+        var db = TestDatabase.CreateContext();
         var ai = Substitute.For<IAiService>();
         var cache = new Microsoft.Extensions.Caching.Memory.MemoryCache(
             new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions());

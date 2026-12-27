@@ -40,7 +40,7 @@ public class AuthWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<DbContextOptions<DreamDbContext>>();
             services.RemoveAll<DreamDbContext>();
             services.AddDbContext<DreamDbContext>(opts =>
-                opts.UseInMemoryDatabase(_dbName));
+                opts.UseTestDatabase(_dbName));
 
             // Replace IAiService with mock (not needed for auth but required by DI)
             services.RemoveAll<IAiService>();
