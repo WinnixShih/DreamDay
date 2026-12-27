@@ -5,3 +5,7 @@ export const dreamKeys = {
   similar: (id: string) => ['dreams', 'similar', id] as const,
   insights: () => ['community', 'insights'] as const,
 }
+
+export const featureKeys = {
+  all: ['features'] as const,
+}
