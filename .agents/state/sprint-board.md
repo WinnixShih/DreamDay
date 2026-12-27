@@ -60,23 +60,22 @@
 
 ---
 
-## 🔵 qa-passed
+## 🟢 done (continued)
 
 ### TASK-023：BL-023 — 後端 API error_code 結構 + 前端翻譯
 
-- **狀態：** qa-passed
+- **狀態：** done
 - **Branch：** feat/BL-023-error-code
 - **Priority：** P2
 - **設計文件：** `.agents/designs/2026-05-13-i18n-infrastructure.md`
 - **QA 報告：** 2026-05-13 QA Agent — 全部通過（含 JsonPropertyName 修正驗證）
+- **PR：** [#19](https://github.com/WinnixShih/DreamDay/pull/19) ✅ merged 2026-05-14
 
 ---
 
-## 🟡 review-ready
-
 ### TASK-022：BL-022 — 抽出 common UI 字串到 i18n
 
-- **狀態：** review-ready
+- **狀態：** done
 - **Branch：** feat/BL-022-i18n-ui-strings
 - **Priority：** P1
 - **設計文件：** `.agents/designs/2026-05-13-i18n-infrastructure.md`
@@ -108,6 +107,7 @@
   - [ ] `npm run test:run` 所有現有測試通過（不得因 i18n 改動而壞掉）
 - **依賴任務：** TASK-021
 - **預估複雜度：** Medium
+- **Merge 至 main：** 2026-05-14（commit 963ad9d）
 
 ---
 
@@ -373,17 +373,127 @@
 
 ## 🔵 qa-passed
 
+### TASK-024：pgvector extension + Dream.Embedding 欄位 + EF Migration（BL-024）
+
+- **狀態：** qa-passed
+- **Priority：** P0（其他 RAG task 的前置）
+- **Assignee：** Engineer Agent
+- **Branch：** `feat/BL-024-pgvector-embedding`
+- **設計文件：** `.agents/designs/2026-05-14-rag-infrastructure.md`
+- **涉及檔案：**
+  - `docker-compose.yml`（修改：image 改為 `pgvector/pgvector:pg16`）
+  - `backend/DreamJournal.API/DreamJournal.API.csproj`（新增 `Pgvector.EntityFrameworkCore` NuGet）
+  - `backend/DreamJournal.API/Models/Dream.cs`（新增 `Vector? Embedding` 欄位）
+  - `backend/DreamJournal.API/Data/DreamDbContext.cs`（新增 HasPostgresExtension + `vector(768)` column type）
+  - `backend/DreamJournal.API/Migrations/`（新增 AddDreamEmbedding migration，含 `CREATE EXTENSION IF NOT EXISTS vector;`）
+- **驗收條件：**
+  - [x] `docker-compose.yml` 改用 `pgvector/pgvector:pg16`（保留其餘設定不變）
+  - [x] `Pgvector.EntityFrameworkCore` NuGet 安裝成功（v0.2.0，相容 Npgsql 8.x）
+  - [x] `Dream.cs` 新增 `public Vector? Embedding { get; set; }`（using Pgvector）
+  - [x] `DreamDbContext.OnModelCreating` 加入 `builder.HasPostgresExtension("vector")` 與 `e.Property(x => x.Embedding).HasColumnType("vector(768)").IsRequired(false)`
+  - [x] Migration 新增，內含 `CREATE EXTENSION IF NOT EXISTS vector;` SQL
+  - [x] `dotnet build` 無錯誤（0 errors）
+  - [x] `docker compose up -d` 後 `dotnet ef database update` 可成功執行（QA 已用真實 pgvector DB 驗證：extension v0.8.2 安裝、`Embedding vector(768)` 欄位建立、Down 回滾可逆）
+- **依賴任務：** 無
+- **預估複雜度：** Small（1-2 hr）
+- **QA 報告：** 2026-05-18 QA Agent — 全部 7 項驗收條件通過，`dotnet build` 0 error 0 warning，真實 pgvector DB migration up/down/re-apply 全程驗證通過，無 bug。詳見 `.agents/reviews/2026-05-14-qa-TASK-024.md`
+
 ---
 
-## 🟡 review-ready
+### TASK-025：EmbeddingService（Gemini text-embedding-004）（BL-025）
+
+- **狀態：** ready
+- **Priority：** P0（BL-026 / BL-027 的前置）
+- **Assignee：** （認領時填寫）
+- **Branch：** `feat/BL-025-embedding-service`（待建立）
+- **設計文件：** `.agents/designs/2026-05-14-rag-infrastructure.md`
+- **涉及檔案：**
+  - `backend/DreamJournal.API/Services/IEmbeddingService.cs`（新增）
+  - `backend/DreamJournal.API/Services/EmbeddingService.cs`（新增）
+  - `backend/DreamJournal.API/Program.cs`（新增 `AddScoped<IEmbeddingService, EmbeddingService>()`）
+- **驗收條件：**
+  - [ ] `IEmbeddingService` 定義 `Task<float[]> GenerateEmbeddingAsync(string text, CancellationToken ct)`
+  - [ ] `EmbeddingService` 實作：呼叫 `https://generativelanguage.googleapis.com/v1beta/models/{model}:embedContent?key={apiKey}`
+  - [ ] Request body 格式：`{ "model": "models/text-embedding-004", "content": { "parts": [{"text": "..."}] } }`
+  - [ ] 回傳 `response.embedding.values`（float[] 長度應為 768）
+  - [ ] 共用 `Gemini:ApiKey`；`Gemini:EmbeddingModel` 預設 `"text-embedding-004"`
+  - [ ] `Program.cs` 加入 DI 註冊
+  - [ ] `dotnet build` 無錯誤
+- **依賴任務：** TASK-024
+- **預估複雜度：** Small（1-2 hr）
 
 ---
 
-## 🔴 in-progress
+### TASK-026：Dream 建立/編輯時自動產生 Embedding（BL-026）
+
+- **狀態：** ready
+- **Priority：** P1
+- **Assignee：** （認領時填寫）
+- **Branch：** `feat/BL-026-auto-embedding`（待建立）
+- **設計文件：** `.agents/designs/2026-05-14-rag-infrastructure.md`
+- **涉及檔案：**
+  - `backend/DreamJournal.API/Services/IDreamService.cs`（不需修改 interface，實作層注入）
+  - `backend/DreamJournal.API/Services/DreamService.cs`（修改：注入 IEmbeddingService + ILogger，在 CreateAsync / UpdateAsync 末尾加 embedding 產生邏輯）
+- **驗收條件：**
+  - [ ] `DreamService` constructor 新增 `IEmbeddingService embeddingService`、`ILogger<DreamService> logger` 參數
+  - [ ] `CreateAsync` 主流程存完 Dream 後，呼叫 `IEmbeddingService.GenerateEmbeddingAsync($"{dream.Title}. {dream.Content}")`，成功則更新 `dream.Embedding` 並再次 `SaveChangesAsync`
+  - [ ] 若 embedding 生成失敗（任意 Exception），`catch` 只做 `_logger.LogWarning(...)`，**不重新拋出**（best-effort）
+  - [ ] `UpdateAsync` 同樣實作（重新計算 embedding，不論 content 是否改變）
+  - [ ] `dotnet build` 無錯誤
+  - [ ] 現有 `dotnet test` 仍全部通過（DreamService mock 需更新，加入 IEmbeddingService 參數）
+- **依賴任務：** TASK-024、TASK-025
+- **預估複雜度：** Small（1-2 hr）
 
 ---
 
-## ✅ ready
+### TASK-027：Similarity Search API（GET /api/dreams/{id}/similar）（BL-027）
+
+- **狀態：** ready
+- **Priority：** P1
+- **Assignee：** （認領時填寫）
+- **Branch：** `feat/BL-027-similarity-search`（待建立）
+- **設計文件：** `.agents/designs/2026-05-14-rag-infrastructure.md`
+- **涉及檔案：**
+  - `backend/DreamJournal.API/Services/IDreamService.cs`（新增 `GetSimilarDreamsAsync` 方法簽名）
+  - `backend/DreamJournal.API/Services/DreamService.cs`（實作 `GetSimilarDreamsAsync`，使用 `FromSqlRaw` + `<=>` operator）
+  - `backend/DreamJournal.API/Controllers/DreamsController.cs`（新增 `GET /{id}/similar` action）
+- **驗收條件：**
+  - [ ] `GET /api/dreams/{id}/similar?limit=5` endpoint 可訪問（需登入，`[Authorize]`）
+  - [ ] 若 dream 不存在，回傳 `404`
+  - [ ] 若 dream.Embedding 為 null，回傳 `200` + 空列表（不報錯）
+  - [ ] 使用 pgvector `<=>` cosine distance 排序
+  - [ ] `limit` 預設 5，最大 20（`Math.Clamp`）
+  - [ ] 回傳結果不含查詢自身（WHERE ShortId != {id}）
+  - [ ] 存取控制：dream owner 可看自己所有 dreams 中的相似；非 owner 只看公開 dreams
+  - [ ] 回傳格式複用 `DreamResponse` DTO
+  - [ ] `dotnet build` 無錯誤
+- **依賴任務：** TASK-024、TASK-025（embedding 型別）
+- **預估複雜度：** Medium（2-3 hr）
+
+---
+
+### TASK-028：RAG 基礎建設單元測試（BL-028）
+
+- **狀態：** ready
+- **Priority：** P2
+- **Assignee：** （認領時填寫）
+- **Branch：** `feat/BL-028-rag-tests`（待建立）
+- **設計文件：** `.agents/designs/2026-05-14-rag-infrastructure.md`
+- **涉及檔案：**
+  - `backend/DreamJournal.Tests/Services/EmbeddingServiceTests.cs`（新增）
+  - `backend/DreamJournal.Tests/Services/DreamService_EmbeddingTests.cs`（新增）
+  - 既有測試檔（可能需修改 DreamService mock 加入 IEmbeddingService 參數）
+- **驗收條件：**
+  - [ ] `EmbeddingServiceTests`：mock HttpClient → 驗證回傳 float[] length == 768
+  - [ ] `EmbeddingServiceTests`：ApiKey missing → `InvalidOperationException`
+  - [ ] `EmbeddingServiceTests`：API 回傳 empty response → `InvalidOperationException`
+  - [ ] `DreamService_EmbeddingTests`：`CreateAsync` 正確呼叫 `IEmbeddingService.GenerateEmbeddingAsync`（文字 = title + ". " + content）
+  - [ ] `DreamService_EmbeddingTests`：`CreateAsync` embedding 失敗時**不拋出**（NSubstitute mock 拋出 exception → service 不拋）
+  - [ ] `DreamService_EmbeddingTests`：`UpdateAsync` 觸發 embedding 重新計算
+  - [ ] 既有所有 `dotnet test` 仍通過（不因新測試壞掉現有測試）
+  - [ ] 測試不依賴真實 DB 或 Gemini API（全部 mock）
+- **依賴任務：** TASK-025、TASK-026、TASK-027
+- **預估複雜度：** Small-Medium（2 hr）
 
 ---
 

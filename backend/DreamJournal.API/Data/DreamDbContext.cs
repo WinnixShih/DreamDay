@@ -1,5 +1,6 @@
 using DreamJournal.API.Models;
 using Microsoft.EntityFrameworkCore;
+using Pgvector.EntityFrameworkCore;
 
 namespace DreamJournal.API.Data;
 
@@ -30,6 +31,8 @@ public class DreamDbContext(DbContextOptions<DreamDbContext> options) : DbContex
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
+        builder.HasPostgresExtension("vector");
+
         builder.Entity<Dream>(e =>
         {
             e.HasKey(x => x.Id);
@@ -47,6 +50,10 @@ public class DreamDbContext(DbContextOptions<DreamDbContext> options) : DbContex
                 .HasDefaultValueSql("'{}'");
             e.Property(x => x.ResonanceCount).HasDefaultValue(0);
             e.Property(x => x.IsPublic).HasDefaultValue(false);
+
+            e.Property(x => x.Embedding)
+                .HasColumnType("vector(768)")
+                .IsRequired(false);
 
             // FK to User (nullable, ON DELETE SET NULL)
             e.Property(x => x.UserId).IsRequired(false);
