@@ -14,7 +14,7 @@ public class GeminiService : IAiService
 {
     private const string ApiBase = "https://generativelanguage.googleapis.com/v1beta";
 
-    private readonly string _apiKey;
+    private readonly string? _apiKey;
     private readonly string _model;
     private readonly HttpClient _http;
 
@@ -43,13 +43,12 @@ public class GeminiService : IAiService
 
     public GeminiService(IConfiguration config, IHttpClientFactory httpClientFactory)
     {
-        var apiKey = config["Gemini:ApiKey"];
-        if (string.IsNullOrWhiteSpace(apiKey))
-            throw new InvalidOperationException("Gemini:ApiKey is not configured.");
-        _apiKey = apiKey;
+        _apiKey = config["Gemini:ApiKey"];
         _model = config["Gemini:Model"] ?? "gemini-2.5-flash";
         _http = httpClientFactory.CreateClient(nameof(GeminiService));
     }
+
+    public bool IsAvailable => !string.IsNullOrWhiteSpace(_apiKey);
 
     public async Task<string> AnalyzeDreamAsync(Dream dream)
     {
@@ -156,6 +155,9 @@ public class GeminiService : IAiService
     /// </summary>
     private async Task<string> GenerateTextAsync(string prompt, int maxOutputTokens, int? thinkingBudget = null)
     {
+        if (!IsAvailable)
+            throw new AiUnavailableException();
+
         var url = $"{ApiBase}/models/{_model}:generateContent?key={_apiKey}";
 
         var requestBody = new GeminiGenerateRequest
