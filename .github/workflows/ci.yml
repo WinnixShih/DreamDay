@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend/DreamJournal.API
+        working-directory: backend
 
     steps:
       - name: Checkout repository
@@ -40,7 +40,10 @@ jobs:
         run: dotnet build --no-restore --configuration Release
 
       - name: Run backend tests
-        run: dotnet test --no-build --verbosity normal
+        # 測試專案若沒有建置，dotnet test 會略過它且回傳成功，因此另外檢查結果檔確實有執行測試
+        run: |
+          dotnet test --no-build --configuration Release --verbosity normal --logger trx --results-directory "$RUNNER_TEMP/backend-tests"
+          grep -rhE '<Counters [^>]*executed="[1-9]' "$RUNNER_TEMP/backend-tests"
         working-directory: backend
 
   frontend-build:
