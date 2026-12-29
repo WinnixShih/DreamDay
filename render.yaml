@@ -1,0 +1,21 @@
+# Render Blueprint：後端 API（資料庫使用 Neon）
+services:
+  - type: web
+    name: dreamday-winnix-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: backend/DreamJournal.API
+    autoDeployTrigger: checksPass
+    healthCheckPath: /api/features
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: Database__MigrateOnStartup
+        value: "true"
+      - key: Jwt__Secret
+        generateValue: true
+      # 建立時在 Render 後台填入 Neon 的 .NET 格式連線字串
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
